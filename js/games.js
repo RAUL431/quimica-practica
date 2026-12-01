@@ -59,5 +59,39 @@ function bubbles(box) {
   return function () { cancelAnimationFrame(raf); };
 }
 
-root.Games = { snake: snake, bubbles: bubbles };
+function jumper(box) {
+  var W = Math.min(340, box.clientWidth || 340), H = 240, GY = H - 36;
+  box.innerHTML = '<div class="game-wrap"><div class="muted">Toca la pantalla para saltar. Puntos: <b id="sc">0</b> · Récord: <b id="best">0</b></div><canvas class="game" width="' + W + '" height="' + H + '"></canvas><button class="btn" id="jump" style="max-width:340px">Saltar</button></div>';
+  var cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), sc = box.querySelector('#sc'), bestEl = box.querySelector('#best');
+  var P, obs, speed, score, best = 0, raf, last = 0, gap, dead, deadT, clouds = [];
+  function reset() { P = { x: 46, y: GY - 28, w: 28, h: 28, vy: 0 }; obs = []; speed = 190; score = 0; gap = 0.8; dead = false; sc.textContent = 0; }
+  for (var i = 0; i < 4; i++) clouds.push({ x: Math.random() * W, y: 20 + Math.random() * 70, s: 0.3 + Math.random() * 0.4 });
+  function jump() { if (dead) { if (deadT > 0.6) reset(); return; } if (P.y >= GY - P.h - 0.5) P.vy = -560; }
+  function frame(t) {
+    var dt = Math.min(0.04, (t - last) / 1000 || 0); last = t;
+    if (!dead) {
+      speed += 7 * dt; P.vy += 1500 * dt; P.y += P.vy * dt; if (P.y > GY - P.h) { P.y = GY - P.h; P.vy = 0; }
+      gap -= dt; if (gap <= 0) { var hh = 22 + Math.random() * 30, ww = 16 + Math.random() * 16; obs.push({ x: W + 10, w: ww, h: hh, passed: false }); gap = 0.9 + Math.random() * 0.9 - Math.min(0.35, (speed - 190) / 600); }
+      obs.forEach(function (o) { o.x -= speed * dt; if (!o.passed && o.x + o.w < P.x) { o.passed = true; score++; sc.textContent = score; if (score > best) { best = score; bestEl.textContent = best; } } });
+      obs = obs.filter(function (o) { return o.x + o.w > -10; });
+      var m = 4; obs.forEach(function (o) { if (P.x + m < o.x + o.w && P.x + P.w - m > o.x && P.y + P.h - m > GY - o.h) { dead = true; deadT = 0; } });
+      clouds.forEach(function (c) { c.x -= speed * c.s * 0.2 * dt; if (c.x < -60) { c.x = W + 20; c.y = 20 + Math.random() * 70; } });
+    } else deadT += dt;
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1e293b'; clouds.forEach(function (c) { ctx.beginPath(); ctx.ellipse(c.x, c.y, 26, 9, 0, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#334155'; ctx.fillRect(0, GY, W, 3);
+    ctx.fillStyle = '#f59e0b'; obs.forEach(function (o) { ctx.fillRect(o.x, GY - o.h, o.w, o.h); });
+    ctx.fillStyle = '#60a5fa'; ctx.fillRect(P.x, P.y, P.w, P.h); ctx.fillStyle = '#0f172a'; ctx.fillRect(P.x + 18, P.y + 7, 5, 5);
+    if (dead) { ctx.fillStyle = 'rgba(15,23,42,0.7)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'center'; ctx.fillText('¡Chocaste! Puntos: ' + score, W / 2, H / 2 - 6); ctx.font = '15px system-ui'; ctx.fillText('Toca para volver a intentar', W / 2, H / 2 + 20); }
+    raf = requestAnimationFrame(frame);
+  }
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); jump(); });
+  box.querySelector('#jump').addEventListener('click', jump);
+  function key(e) { if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); jump(); } }
+  document.addEventListener('keydown', key);
+  reset(); raf = requestAnimationFrame(frame);
+  return function () { cancelAnimationFrame(raf); document.removeEventListener('keydown', key); };
+}
+
+root.Games = { snake: snake, bubbles: bubbles, jumper: jumper };
 })(this);

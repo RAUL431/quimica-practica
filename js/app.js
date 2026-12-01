@@ -147,7 +147,7 @@ function check() {
   }
   save();
   var fb = '<div class="fb ' + (ok ? 'ok' : 'bad') + '"><div class="head">' + (ok ? pickPraise() : 'Todavía no') + '</div>' + lines + '</div>' +
-    (q.sol ? '<div class="sol"><div class="lab">' + (ok ? 'Así se resuelve' : 'Así se resuelve, paso a paso') + '</div>' + q.sol + '</div>' : '');
+    (q.sol ? '<div class="sol"><div class="lab">' + (q.t === 'teoria' ? 'Para recordar' : ok ? 'Así se resuelve' : 'Así se resuelve, paso a paso') + '</div>' + q.sol + '</div>' : '');
   document.getElementById('after').innerHTML = fb + levelMsg;
   var go = document.getElementById('go'); go.textContent = 'Siguiente';
   go.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -176,7 +176,7 @@ function levelUp(lv) {
 function breakScreen() {
   var left = S.settings.dur;
   render('<h1>Pausa</h1><p class="muted">Llevas ' + sess.count + ' preguntas. Despéjate un momento; la práctica sigue sola cuando acabe el tiempo.</p>' +
-    '<div class="countdown" id="cd">' + fmtTime(left) + '</div><div class="seg" style="margin:10px 0"><button data-game="snake" class="on">Culebra</button><button data-game="bubbles">Burbujas</button></div><div id="gbox"></div>' +
+    '<div class="countdown" id="cd">' + fmtTime(left) + '</div><div class="seg" style="margin:10px 0"><button data-game="snake" class="on">Culebra</button><button data-game="bubbles">Burbujas</button><button data-game="jumper">Saltar</button></div><div id="gbox"></div>' +
     '<button class="btn secondary" id="back">Volver a practicar ya</button>');
   function play(name) { if (stopGame) stopGame(); stopGame = G[name](document.getElementById('gbox')); app.querySelectorAll('[data-game]').forEach(function (b) { b.classList.toggle('on', b.dataset.game === name); }); }
   app.querySelectorAll('[data-game]').forEach(function (b) { b.onclick = function () { play(b.dataset.game); }; });

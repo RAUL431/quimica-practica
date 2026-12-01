@@ -461,51 +461,51 @@ T.push({ id: 'enlace', name: 'Polaridad y Lewis', hoja: 'Hoja 6', gen: function 
 // 13 ----- Teoría -----
 var TH = {
   1: [
-    ['La materia es todo lo que…', 'tiene masa y ocupa un lugar en el espacio', ['se puede ver a simple vista', 'está formado por moléculas de agua', 'tiene color y olor']],
-    ['La partícula más pequeña de un elemento que conserva sus propiedades es el…', 'átomo', ['protón', 'electrón', 'compuesto']],
-    ['Una molécula está formada por…', 'dos o más átomos unidos químicamente', ['un solo protón', 'una mezcla de sustancias', 'solo electrones']],
-    ['Un elemento está formado por…', 'un solo tipo de átomo', ['dos o más tipos de átomos', 'una mezcla de compuestos', 'moléculas de agua']],
-    ['Un compuesto está formado por…', 'dos o más elementos unidos químicamente en proporción fija', ['un solo tipo de átomo', 'sustancias mezcladas que se separan al filtrar', 'solo gases']],
-    ['En los sólidos, las partículas…', 'están muy juntas y solo vibran en su lugar', ['se mueven libremente y muy separadas', 'resbalan unas sobre otras', 'no tienen ninguna fuerza de atracción']],
-    ['Los gases tienen…', 'forma y volumen variables (los del recipiente)', ['forma y volumen fijos', 'volumen fijo y forma variable', 'forma fija y volumen variable']],
-    ['Los líquidos tienen…', 'volumen fijo y forma variable', ['forma y volumen fijos', 'forma y volumen variables', 'forma fija y volumen variable']],
-    ['Las filas horizontales de la tabla periódica se llaman…', 'periodos', ['grupos', 'familias', 'bloques']],
-    ['Las columnas verticales de la tabla periódica se llaman…', 'grupos o familias', ['periodos', 'niveles', 'orbitales']],
-    ['El paso de sólido a líquido se llama…', 'fusión', ['solidificación', 'evaporación', 'condensación']],
-    ['El paso de gas a líquido se llama…', 'condensación', ['evaporación', 'fusión', 'sublimación']],
-    ['El paso directo de sólido a gas se llama…', 'sublimación', ['fusión', 'condensación', 'evaporación']]
+    ['La materia es todo lo que…', 'tiene masa y ocupa un lugar en el espacio', ['se puede ver a simple vista', 'está formado por moléculas de agua', 'tiene color y olor'], 'Todo lo que tiene masa y ocupa espacio es materia, aunque no se vea: el aire también es materia.'],
+    ['La partícula más pequeña de un elemento que conserva sus propiedades es el…', 'átomo', ['protón', 'electrón', 'compuesto'], 'El <b>átomo</b> es la unidad básica de un elemento. Protones y electrones son partes del átomo y por sí solos no tienen las propiedades del elemento.'],
+    ['Una molécula está formada por…', 'dos o más átomos unidos químicamente', ['un solo protón', 'una mezcla de sustancias', 'solo electrones'], 'Una molécula son átomos unidos químicamente: O<sub>2</sub> (dos O) o H<sub>2</sub>O (dos H y un O).'],
+    ['Un elemento está formado por…', 'un solo tipo de átomo', ['dos o más tipos de átomos', 'una mezcla de compuestos', 'moléculas de agua'], 'Un elemento tiene <b>un solo tipo de átomo</b>: Fe, Cu, O<sub>2</sub>. Por eso cada uno tiene su casilla en la tabla periódica.'],
+    ['Un compuesto está formado por…', 'dos o más elementos unidos químicamente en proporción fija', ['un solo tipo de átomo', 'sustancias mezcladas que se separan al filtrar', 'solo gases'], 'En un compuesto los elementos están unidos químicamente y siempre en la misma proporción: el agua siempre es H<sub>2</sub>O. Solo se separan con métodos químicos.'],
+    ['En los sólidos, las partículas…', 'están muy juntas y solo vibran en su lugar', ['se mueven libremente y muy separadas', 'resbalan unas sobre otras', 'no tienen ninguna fuerza de atracción'], 'En un sólido las partículas están muy juntas y fijas; solo vibran. Por eso tiene forma y volumen propios.'],
+    ['Los gases tienen…', 'forma y volumen variables (los del recipiente)', ['forma y volumen fijos', 'volumen fijo y forma variable', 'forma fija y volumen variable'], 'Las partículas de un gas están muy separadas y se mueven libremente: toman la forma y el volumen de su recipiente.'],
+    ['Los líquidos tienen…', 'volumen fijo y forma variable', ['forma y volumen fijos', 'forma y volumen variables', 'forma fija y volumen variable'], 'Las partículas de un líquido están juntas pero se deslizan: el volumen no cambia, pero toma la forma del recipiente.'],
+    ['Las filas horizontales de la tabla periódica se llaman…', 'periodos', ['grupos', 'familias', 'bloques'], 'Filas (→) = <b>periodos</b>, hay 7. Columnas (↓) = grupos o familias, hay 18.'],
+    ['Las columnas verticales de la tabla periódica se llaman…', 'grupos o familias', ['periodos', 'niveles', 'orbitales'], 'Columnas (↓) = <b>grupos o familias</b>, hay 18. Los del mismo grupo se parecen químicamente.'],
+    ['El paso de sólido a líquido se llama…', 'fusión', ['solidificación', 'evaporación', 'condensación'], 'Sólido → líquido = <b>fusión</b> (el hielo se derrite). Al revés, líquido → sólido, es solidificación.'],
+    ['El paso de gas a líquido se llama…', 'condensación', ['evaporación', 'fusión', 'sublimación'], 'Gas → líquido = <b>condensación</b> (las gotitas en un vaso frío). Al revés, líquido → gas, es evaporación.'],
+    ['El paso directo de sólido a gas se llama…', 'sublimación', ['fusión', 'condensación', 'evaporación'], 'Sólido → gas sin pasar por líquido = <b>sublimación</b>, como el hielo seco.']
   ],
   2: [
-    ['Según la teoría cinético-molecular, las partículas de un gas están en movimiento constante y desordenado.', true],
-    ['Al aumentar la temperatura, las partículas se mueven más lento.', false],
-    ['Los gases se comprimen fácilmente porque hay mucho espacio entre sus partículas.', true],
-    ['En un sólido cristalino las partículas forman un patrón ordenado que se repite.', true],
-    ['El vidrio es un sólido cristalino.', false],
-    ['Un compuesto se puede separar en sus elementos filtrándolo.', false],
-    ['El agua (H₂O) es un compuesto.', true],
-    ['El O₂ es un compuesto.', false],
-    ['Los elementos de un mismo grupo tienen propiedades químicas parecidas.', true],
-    ['La presión de un gas se debe a los choques de sus partículas contra las paredes del recipiente.', true],
-    ['En los líquidos las fuerzas de atracción entre partículas son más fuertes que en los sólidos.', false],
-    ['Los elementos de un mismo periodo tienen el mismo número de capas (niveles) de electrones.', true]
+    ['Según la teoría cinético-molecular, las partículas de un gas están en movimiento constante y desordenado.', true, 'Las partículas de un gas nunca se quedan quietas: se mueven en todas direcciones y chocan entre sí.'],
+    ['Al aumentar la temperatura, las partículas se mueven más lento.', false, 'Es al revés: más temperatura = más energía = las partículas se mueven <b>más rápido</b>.'],
+    ['Los gases se comprimen fácilmente porque hay mucho espacio entre sus partículas.', true, 'Entre las partículas de un gas hay mucho espacio vacío; por eso se pueden apretar, como en un tanque de gas.'],
+    ['En un sólido cristalino las partículas forman un patrón ordenado que se repite.', true, 'Cristalino = partículas ordenadas en un patrón que se repite, como en la sal o el hielo.'],
+    ['El vidrio es un sólido cristalino.', false, 'El vidrio es un sólido <b>amorfo</b>: sus partículas no siguen un orden que se repita.'],
+    ['Un compuesto se puede separar en sus elementos filtrándolo.', false, 'Filtrar es un método físico y sirve para mezclas. Un compuesto solo se separa con <b>métodos químicos</b>.'],
+    ['El agua (H₂O) es un compuesto.', true, 'El agua tiene dos elementos (H y O) unidos químicamente en proporción fija: es un compuesto.'],
+    ['El O₂ es un compuesto.', false, 'El O<sub>2</sub> tiene un solo tipo de átomo (oxígeno): es una molécula de un <b>elemento</b>, no un compuesto.'],
+    ['Los elementos de un mismo grupo tienen propiedades químicas parecidas.', true, 'Los del mismo grupo tienen los mismos electrones de valencia; por eso reaccionan parecido, como el Na y el K.'],
+    ['La presión de un gas se debe a los choques de sus partículas contra las paredes del recipiente.', true, 'Cada choque empuja un poco la pared; la suma de todos esos choques es la presión.'],
+    ['En los líquidos las fuerzas de atracción entre partículas son más fuertes que en los sólidos.', false, 'Es al revés: en los sólidos las fuerzas son más fuertes; por eso sus partículas no se mueven de su lugar.'],
+    ['Los elementos de un mismo periodo tienen el mismo número de capas (niveles) de electrones.', true, 'El número del periodo dice cuántas capas de electrones tiene el átomo: los del periodo 3 tienen 3.']
   ],
   3: [
-    ['Un globo se infla más cuando lo dejas al sol. Según la teoría cinético-molecular, es porque…', 'las partículas del gas se mueven más rápido y chocan con más fuerza', ['el gas gana más partículas', 'las partículas se hacen más grandes', 'el gas se vuelve líquido']],
-    ['El azufre (S, Z = 16) está en el periodo… y grupo…', 'periodo 3, grupo 16', ['periodo 16, grupo 3', 'periodo 2, grupo 16', 'periodo 3, grupo 6']],
-    ['El calcio (Ca, Z = 20) está en el periodo…', '4', ['2', '3', '20']],
-    ['¿Cuál es un ejemplo de sólido cristalino?', 'la sal de mesa (NaCl)', ['el vidrio', 'el aire', 'el agua líquida']],
-    ['Los gases ocupan todo el recipiente porque…', 'sus partículas se mueven libremente y casi no se atraen', ['sus partículas son muy grandes', 'sus partículas están muy juntas', 'no tienen masa']],
-    ['¿Cuál de estas es una molécula de un elemento (no un compuesto)?', 'O₂', ['H₂O', 'NaCl', 'CO₂']],
-    ['¿En qué estado tienen más energía cinética las partículas de una sustancia?', 'gaseoso', ['sólido', 'líquido', 'es igual en los tres']],
-    ['El hielo seco (CO₂ sólido) se convierte directamente en gas. Ese cambio es una…', 'sublimación', ['fusión', 'evaporación', 'condensación']],
-    ['Al enfriar un gas, sus partículas…', 'se mueven más lento y se acercan', ['se mueven más rápido', 'se separan más', 'desaparecen']],
-    ['El sodio (Na) y el potasio (K) reaccionan de forma parecida porque…', 'están en el mismo grupo', ['están en el mismo periodo', 'tienen la misma masa', 'son gases nobles']]
+    ['Un globo se infla más cuando lo dejas al sol. Según la teoría cinético-molecular, es porque…', 'las partículas del gas se mueven más rápido y chocan con más fuerza', ['el gas gana más partículas', 'las partículas se hacen más grandes', 'el gas se vuelve líquido'], 'Al calentarse, las partículas ganan energía, se mueven más rápido y empujan con más fuerza las paredes del globo. El número de partículas no cambia.'],
+    ['El azufre (S, Z = 16) está en el periodo… y grupo…', 'periodo 3, grupo 16', ['periodo 16, grupo 3', 'periodo 2, grupo 16', 'periodo 3, grupo 6'], 'Búscalo en la tabla: el S está en la tercera fila (<b>periodo 3</b>) y en la columna 16 (<b>grupo 16</b>). El periodo es la fila y el grupo la columna.'],
+    ['El calcio (Ca, Z = 20) está en el periodo…', '4', ['2', '3', '20'], 'El Ca está en la cuarta fila de la tabla: <b>periodo 4</b>. El 20 es su número atómico, no su periodo.'],
+    ['¿Cuál es un ejemplo de sólido cristalino?', 'la sal de mesa (NaCl)', ['el vidrio', 'el aire', 'el agua líquida'], 'La sal forma cristales con partículas ordenadas. El vidrio es amorfo, y el aire y el agua líquida ni siquiera son sólidos.'],
+    ['Los gases ocupan todo el recipiente porque…', 'sus partículas se mueven libremente y casi no se atraen', ['sus partículas son muy grandes', 'sus partículas están muy juntas', 'no tienen masa'], 'Como casi no se atraen, las partículas del gas se dispersan hasta llenar todo el espacio disponible.'],
+    ['¿Cuál de estas es una molécula de un elemento (no un compuesto)?', 'O₂', ['H₂O', 'NaCl', 'CO₂'], 'O<sub>2</sub> tiene un solo tipo de átomo. H<sub>2</sub>O, NaCl y CO<sub>2</sub> tienen dos elementos distintos: son compuestos.'],
+    ['¿En qué estado tienen más energía cinética las partículas de una sustancia?', 'gaseoso', ['sólido', 'líquido', 'es igual en los tres'], 'En el gas las partículas se mueven más rápido: tienen más energía cinética que en el líquido o el sólido.'],
+    ['El hielo seco (CO₂ sólido) se convierte directamente en gas. Ese cambio es una…', 'sublimación', ['fusión', 'evaporación', 'condensación'], 'Pasar de sólido a gas directamente, sin volverse líquido, es <b>sublimación</b>.'],
+    ['Al enfriar un gas, sus partículas…', 'se mueven más lento y se acercan', ['se mueven más rápido', 'se separan más', 'desaparecen'], 'Menos temperatura = menos energía: las partículas se mueven más lento y se acercan. Si sigues enfriando, el gas se condensa.'],
+    ['El sodio (Na) y el potasio (K) reaccionan de forma parecida porque…', 'están en el mismo grupo', ['están en el mismo periodo', 'tienen la misma masa', 'son gases nobles'], 'Los dos están en el grupo 1: tienen 1 electrón de valencia y por eso reaccionan parecido.']
   ]
 };
 T.push({ id: 'teoria', name: 'Teoría: materia, estados y tabla', hoja: '', gen: function (lv) {
   var it = pick(TH[lv]);
-  if (lv === 2) return tf(it[0], it[1], 'Es <b>' + (it[1] ? 'verdadero' : 'falso') + '</b>.');
-  return mc(it[0], it[1], it[2], 'Respuesta: <b>' + it[1] + '</b>.');
+  if (lv === 2) return tf(it[0], it[1], '<b>' + (it[1] ? 'Verdadero.' : 'Falso.') + '</b> ' + it[2]);
+  return mc(it[0], it[1], it[2], it[3]);
 } });
 
 var ORDER = ['cargas', 'nox', 'clasif', 'nommetal', 'acidos', 'formula', 'tanteo', 'redox', 'particulas', 'masa', 'planck', 'enlace', 'teoria'];
