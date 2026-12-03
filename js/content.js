@@ -100,6 +100,7 @@ function randCompound(opts) {
   var cat = CAT[M], ch = opts.ch || pick(cat.c);
   var kinds = opts.kinds || ['bin', 'ox', 'hidrox', 'oxisal'];
   if (FIXED.indexOf(M) >= 0 && ['Ag', 'Zn'].indexOf(M) < 0 && !opts.kinds) kinds = kinds.concat(['hidruro']);
+  if (['Au', 'Ni', 'Co'].indexOf(M) >= 0 && !opts.kinds) kinds = ['bin', 'ox'];
   var k = pick(kinds), ak;
   if (k === 'bin') ak = pick(FIXED.indexOf(M) >= 0 ? BIN.concat(['N', 'P']) : BIN);
   else if (k === 'ox') ak = 'O'; else if (k === 'hidrox') ak = 'OH'; else if (k === 'hidruro') ak = 'H'; else ak = pick(OXI);
@@ -167,17 +168,20 @@ T.push({ id: 'cargas', name: 'Cargas con la tabla', hoja: 'Hoja 1', gen: functio
   var s = pick(CHARGE_EL), e = EL[s], c = e.ch;
   var why = 'El ' + e.n + ' (' + s + ') está en el grupo ' + e.g + '. ' + (e.m ? 'Es metal → carga positiva: ' : 'Es no metal → carga negativa: ') + '<b>' + ion(s, c) + '</b>.';
   if (lv === 1) {
-    var r = rnd(3);
-    if (r === 0) return mc('¿El <b>' + e.n + '</b> (' + s + ') es metal o no metal?', e.m ? 'Metal' : 'No metal', [e.m ? 'No metal' : 'Metal'], 'Fíjate en el color de su casilla en la hoja 1. ' + (e.m ? 'Los metales están a la izquierda de la escalera.' : 'Los no metales están a la derecha de la escalera.'));
-    if (r === 1) { var g = pick([1, 2, 13, 15, 16, 17]), cc = { 1: 1, 2: 2, 13: 3, 15: -3, 16: -2, 17: -1 }[g];
-      return mc('Los elementos del <b>grupo ' + g + '</b> forman iones con carga…', nox(cc), shuffle(['+1', '+2', '+3', MINUS + '1', MINUS + '2', MINUS + '3']), 'Grupo ' + g + ' → carga <b>' + nox(cc) + '</b>. Es el número amarillo arriba del grupo en tu tabla.'); }
-    return mc('Un metal, al formar un ion…', 'pierde electrones y queda con carga positiva', ['gana electrones y queda con carga positiva', 'gana electrones y queda con carga negativa', 'no cambia su carga'], 'Los metales <b>pierden</b> electrones → quedan positivos (cationes). Los no metales <b>ganan</b> electrones → quedan negativos (aniones).');
+    return pick([
+      function () { return mc('¿El <b>' + e.n + '</b> (' + s + ') es metal o no metal?', e.m ? 'Metal' : 'No metal', [e.m ? 'No metal' : 'Metal'], 'Fíjate en el color de su casilla en la hoja 1. ' + (e.m ? 'Los metales están a la izquierda de la escalera.' : 'Los no metales están a la derecha de la escalera.')); },
+      function () { var g = pick([1, 2, 13, 15, 16, 17]), cc = { 1: 1, 2: 2, 13: 3, 15: -3, 16: -2, 17: -1 }[g];
+        return mc('Los elementos del <b>grupo ' + g + '</b> forman iones con carga…', nox(cc), shuffle(['+1', '+2', '+3', MINUS + '1', MINUS + '2', MINUS + '3']), 'Grupo ' + g + ' → carga <b>' + nox(cc) + '</b>. Es el número amarillo arriba del grupo en tu tabla.'); },
+      function () { return mc('Un metal, al formar un ion…', 'pierde electrones y queda con carga positiva', ['gana electrones y queda con carga positiva', 'gana electrones y queda con carga negativa', 'no cambia su carga'], 'Los metales <b>pierden</b> electrones → quedan positivos (cationes). Los no metales <b>ganan</b> electrones → quedan negativos (aniones).'); },
+      function () { var x = pick(['F', 'Cl', 'Br', 'I']); return mc('El ' + EL[x].n + ' (' + x + ') <b>gana 1 electrón</b>. ¿Qué carga le queda?', MINUS + '1', ['+1', MINUS + '2', '0'], 'El electrón es negativo: ganar 1 deja carga <b>−1</b> → ' + ion(x, -1) + '.'); },
+      function () { var m = pick(['Mg', 'Ca', 'Ba']); return mc('El ' + EL[m].n + ' (' + m + ') <b>pierde 2 electrones</b>. ¿Qué carga le queda?', '+2', [MINUS + '2', '+1', '0'], 'Perder 2 electrones (negativos) deja <b>+2</b> → ' + ion(m, 2) + '.'); },
+      function () { var x = pick(CHARGE_EL), ex = EL[x], pos = ex.ch > 0; return mc('El ion ' + ion(x, ex.ch) + ' es un…', pos ? 'catión (ion positivo)' : 'anión (ion negativo)', [pos ? 'anión (ion negativo)' : 'catión (ion positivo)', 'átomo neutro'], pos ? 'Carga positiva → <b>catión</b>. Los metales forman cationes.' : 'Carga negativa → <b>anión</b>. Los no metales forman aniones.'); }
+    ])();
   }
   if (lv === 2) return { q: 'El <b>' + e.n + '</b> (' + s + ') está en el <b>grupo ' + e.g + '</b>. Escribe la carga de su ion (con signo, por ejemplo +2 o −1).', parts: [{ k: 'charge', ans: c, label: 'Carga' }], sol: why };
-  if (rnd(2)) return { q: '¿Qué carga tiene el ion que forma el <b>' + e.n + '</b> (' + s + ')? Usa tu tabla.', parts: [{ k: 'charge', ans: c, label: 'Carga' }], sol: why };
-  var M = pick(['Na', 'K', 'Mg', 'Ca', 'Ba', 'Al']), A = pick(['F', 'Cl', 'Br', 'I', 'S', 'N', 'P']), b = build(M, CAT[M].c[0], A);
-  return { q: 'Escribe la fórmula del compuesto que forman el <b>' + EL[M].n + '</b> y el <b>' + EL[A].n + '</b>.', parts: [{ k: 'formula', ans: b.f, label: 'Fórmula' }],
-    sol: M + ' → ' + ion(M, b.ch) + ' · ' + A + ' → ' + ion(A, AN[A].c) + '. Cruzas las cargas: <b>' + F(b.f) + '</b>.' };
+  var M = pick(['Li', 'Na', 'K', 'Mg', 'Ca', 'Ba', 'Al']), A = pick(['F', 'Cl', 'Br', 'I', 'O', 'S', 'N', 'P']), b = build(M, CAT[M].c[0], A);
+  return { q: 'Escribe la fórmula del compuesto que forman el <b>' + EL[M].n + '</b> y el <b>' + EL[A].n + '</b>. Primero saca la carga de cada uno con tu tabla.', parts: [{ k: 'formula', ans: b.f, label: 'Fórmula' }],
+    sol: M + ' (grupo ' + EL[M].g + ') → ' + ion(M, b.ch) + ' · ' + A + ' (grupo ' + EL[A].g + ') → ' + ion(A, AN[A].c) + '. Cruzas las cargas: <b>' + F(b.f) + '</b>.' };
 } });
 
 // 2 ----- Números de oxidación -----
@@ -190,7 +194,7 @@ var NOX = [
   ['K2CO3', 'C', [['K', 2, 1], ['O', 3, -2]], 1, 4], ['KNO3', 'N', [['K', 1, 1], ['O', 3, -2]], 1, 5], ['CaSO4', 'S', [['Ca', 1, 2], ['O', 4, -2]], 1, 6],
   ['NaClO', 'Cl', [['Na', 1, 1], ['O', 1, -2]], 1, 1], ['Fe2O3', 'Fe', [['O', 3, -2]], 2, 3], ['FeO', 'Fe', [['O', 1, -2]], 1, 2], ['FeCl3', 'Fe', [['Cl', 3, -1]], 1, 3],
   ['CuO', 'Cu', [['O', 1, -2]], 1, 2], ['Cu2O', 'Cu', [['O', 1, -2]], 2, 1], ['PbO2', 'Pb', [['O', 2, -2]], 1, 4], ['SnCl4', 'Sn', [['Cl', 4, -1]], 1, 4],
-  ['KMnO4', 'Mn', [['K', 1, 1], ['O', 4, -2]], 1, 7], ['K2Cr2O7', 'Cr', [['K', 2, 1], ['O', 7, -2]], 2, 6], ['NH3', 'N', [['H', 3, 1]], 1, -3],
+  ['NH3', 'N', [['H', 3, 1]], 1, -3],
   ['H2S', 'S', [['H', 2, 1]], 1, -2], ['Al2(SO4)3', 'S', [['Al', 2, 3], ['O', 12, -2]], 3, 6], ['Na3PO4', 'P', [['Na', 3, 1], ['O', 4, -2]], 1, 5]
 ];
 function noxEq(it, showX) {
@@ -231,12 +235,20 @@ function randAny() {
 }
 var TYPE_WHY = { bin: 'metal + no metal → <b>sal binaria</b>', ox: 'metal + O → <b>óxido básico</b>', hidrox: 'metal + OH → <b>hidróxido</b>', hidruro: 'metal + H → <b>hidruro</b>', oxisal: 'metal + ion con oxígeno → <b>oxisal</b>', hidracido: 'empieza con H y sigue un no metal (sin O) → <b>hidrácido</b>', oxiacido: 'empieza con H y lleva O → <b>oxiácido</b>', anh: 'no metal + O → <b>óxido ácido (anhídrido)</b>', mol: 'dos no metales (sin O) → <b>compuesto molecular</b>' };
 var FIRST = { bin: 'Un metal', ox: 'Un metal', hidrox: 'Un metal', hidruro: 'Un metal', oxisal: 'Un metal', hidracido: 'Hidrógeno (H)', oxiacido: 'Hidrógeno (H)', anh: 'Un no metal', mol: 'Un no metal' };
+var ENDS = { bin: 'Un no metal (sin oxígeno)', ox: 'Solo oxígeno (O)', hidrox: 'OH', hidruro: 'Hidrógeno (H)', oxisal: 'Un ion con oxígeno' };
+var FAM = { 'Un metal': ['bin', 'ox', 'hidrox', 'hidruro', 'oxisal'], 'Hidrógeno (H)': ['hidracido', 'oxiacido'], 'Un no metal': ['anh', 'mol'] };
 T.push({ id: 'clasif', name: '¿Qué compuesto es?', hoja: 'Hoja 3', gen: function (lv) {
-  var c = randAny(), name = TYPE[c.type], all = Object.keys(TYPE).map(function (k) { return TYPE[k]; });
+  var c = randAny(), name = TYPE[c.type], all = Object.keys(TYPE).map(function (k) { return TYPE[k]; }), first = FIRST[c.type];
   var sol = F(c.f) + ': ' + TYPE_WHY[c.type] + '.';
-  if (lv === 1) return mc('¿Con qué empieza la fórmula <b>' + F(c.f) + '</b>?', FIRST[c.type], ['Un metal', 'Hidrógeno (H)', 'Un no metal'], 'Lee la fórmula de izquierda a derecha. ' + sol);
-  if (lv === 2) { var hint = { bin: 'Empieza con un metal y le sigue un no metal (sin oxígeno).', ox: 'Empieza con un metal y le sigue solo oxígeno.', hidrox: 'Empieza con un metal y termina en OH.', hidruro: 'Empieza con un metal y le sigue H.', oxisal: 'Empieza con un metal y le sigue un ion que tiene oxígeno.', hidracido: 'Empieza con H y le sigue un no metal sin oxígeno.', oxiacido: 'Empieza con H y además lleva oxígeno.', anh: 'Es un no metal unido solo a oxígeno.', mol: 'Son dos no metales y ninguno es oxígeno.' }[c.type];
-    return mcN('<b>' + F(c.f) + '</b>: ' + hint + ' ¿Qué tipo de compuesto es?', name, all, sol, 4); }
+  if (lv === 1) {
+    if (first === 'Un metal') return mc('<b>' + F(c.f) + '</b> empieza con un metal. ¿Con qué termina?', ENDS[c.type], Object.keys(ENDS).map(function (k) { return ENDS[k]; }), 'Después del metal viene ' + ENDS[c.type].toLowerCase() + ' → ' + TYPE_WHY[c.type] + '.');
+    return mc('¿Con qué empieza la fórmula <b>' + F(c.f) + '</b>?', first, ['Un metal', 'Hidrógeno (H)', 'Un no metal'], 'Lee la fórmula de izquierda a derecha. ' + sol);
+  }
+  if (lv === 2) {
+    var fam = FAM[first].map(function (k) { return TYPE[k]; }), extra = all.filter(function (x) { return fam.indexOf(x) < 0; });
+    var opts = fam.length >= 4 ? fam : fam.concat(shuffle(extra).slice(0, 4 - fam.length));
+    return mcN('<b>' + F(c.f) + '</b> empieza con ' + first.toLowerCase().replace('un metal', 'un metal').replace('hidrógeno (h)', 'hidrógeno (H)') + '. Fíjate con qué termina: ¿qué tipo de compuesto es?', name, opts, sol, 5);
+  }
   return mcN('¿Qué tipo de compuesto es <b>' + F(c.f) + '</b>?', name, all, sol, 5);
 } });
 
@@ -304,7 +316,9 @@ T.push({ id: 'formula', name: 'Del nombre a la fórmula', hoja: 'Hoja 4', gen: f
   if (lv === 1) {
     if (rnd(2)) { var k = pick(OXI.concat(['OH'])), a = AN[k]; var wr = OXI.concat(['OH']).filter(function (j) { return j !== k; }).map(function (j) { return ion(AN[j].f, AN[j].c); });
       return mc('¿Cuál es la fórmula del ion <b>' + a.n + '</b>?', ion(a.f, a.c), shuffle(wr), 'El ion ' + a.n + ' es <b>' + ion(a.f, a.c) + '</b> (hoja 5).'); }
-    var M = pick(VAR), ch = pick(CAT[M].c); return mc('En el nombre “… de ' + CAT[M].n + ' (' + ROM[ch] + ')”, ¿qué carga tiene el ' + M + '?', nox(ch), ['+1', '+2', '+3', '+4'], 'El número romano es la carga: (' + ROM[ch] + ') → <b>' + nox(ch) + '</b>.');
+    var M = pick(['Na', 'K', 'Mg', 'Ca', 'Ba', 'Al']), X = pick(['F', 'Cl', 'Br', 'O', 'S', 'P']), bb = build(M, CAT[M].c[0], X), xc = AN[X].c;
+    var cand = [M + X, M + X + '2', M + '2' + X, M + '2' + X + '3', M + '3' + X + '2', M + X + '3', M + '3' + X].filter(function (z) { return z !== bb.f && z !== 'NaN'; });
+    return mc('¿Qué fórmula forman ' + ion(M, bb.ch) + ' y ' + ion(X, xc) + '?', F(bb.f), shuffle(cand).map(F), 'Cruzas las cargas: la carga de uno es el subíndice del otro → <b>' + F(bb.f) + '</b>. Comprueba: ' + bb.ci + ' × (' + nox(bb.ch) + ') + ' + bb.ai + ' × (' + nox(xc) + ') = 0.');
   }
   var b = randCompound(), a2 = AN[b.ak];
   var name = rnd(2) || !b.isVar ? b.stock : b.trad;
@@ -360,13 +374,18 @@ var RX = [
 function rxSol(r) {
   return eqHtml(r.e, r.e[2]) + '<br>' + r.ox[0] + ': ' + nox(r.ox[1]) + ' → ' + nox(r.ox[2]) + ' (sube) → <b>se oxida</b>, es el agente reductor.<br>' + r.red[0] + ': ' + nox(r.red[1]) + ' → ' + nox(r.red[2]) + ' (baja) → <b>se reduce</b>, es el agente oxidante.';
 }
+var RXCH = [['Fe', 2, 3], ['Fe', 3, 2], ['Cu', 1, 2], ['Cu', 2, 0], ['S', -2, 0], ['Cl', 0, -1], ['Zn', 0, 2], ['N', 5, 2], ['Sn', 2, 4], ['O', 0, -2], ['Ag', 1, 0], ['C', 2, 4]];
 T.push({ id: 'redox', name: 'Redox', hoja: 'Hoja 7', gen: function (lv) {
   if (lv === 1) return pick([
     function () { return mc('Si el número de oxidación de un elemento <b>sube</b>, ese elemento…', 'se oxida', ['se reduce', 'no cambia', 'gana electrones'], 'Sube = <b>se oxida</b> (pierde electrones). Baja = se reduce (gana electrones).'); },
     function () { return mc('Si el número de oxidación de un elemento <b>baja</b>, ese elemento…', 'se reduce', ['se oxida', 'pierde electrones', 'no cambia'], 'Baja = <b>se reduce</b> porque gana electrones (negativos).'); },
     function () { return mc('Un elemento que <b>pierde electrones</b>…', 'se oxida', ['se reduce', 'es el agente oxidante', 'baja su número de oxidación'], 'Perder electrones = <b>oxidación</b>; su número de oxidación sube.'); },
+    function () { return mc('Un elemento que <b>gana electrones</b>…', 'se reduce', ['se oxida', 'es el agente reductor', 'sube su número de oxidación'], 'Ganar electrones = <b>reducción</b>; su número de oxidación baja.'); },
     function () { return mc('El <b>agente reductor</b> es la sustancia que…', 'se oxida', ['se reduce', 'gana electrones', 'no participa'], 'El agente reductor <b>se oxida</b> (y así reduce al otro).'); },
-    function () { return mc('El <b>agente oxidante</b> es la sustancia que…', 'se reduce', ['se oxida', 'pierde electrones', 'sube su número de oxidación'], 'El agente oxidante <b>se reduce</b> (y así oxida al otro).'); }
+    function () { return mc('El <b>agente oxidante</b> es la sustancia que…', 'se reduce', ['se oxida', 'pierde electrones', 'sube su número de oxidación'], 'El agente oxidante <b>se reduce</b> (y así oxida al otro).'); },
+    function () { var x = pick(RXCH), up = x[2] > x[1]; return mc('El <b>' + x[0] + '</b> pasa de ' + nox(x[1]) + ' a ' + nox(x[2]) + '. ¿Ganó o perdió electrones?', up ? 'Perdió electrones' : 'Ganó electrones', [up ? 'Ganó electrones' : 'Perdió electrones', 'No cambió'], 'Su número de oxidación ' + (up ? '<b>subió</b>: perdió electrones (se oxida).' : '<b>bajó</b>: ganó electrones (se reduce).')); },
+    function () { var s = pick(['Zn', 'Cu', 'Fe', 'Mg', 'Na', 'H<sub>2</sub>', 'O<sub>2</sub>', 'Cl<sub>2</sub>']); return mc('En una reacción aparece <b>' + s + '</b> solo, sin combinar. ¿Qué número de oxidación tiene?', '0', ['+1', '+2', MINUS + '1'], 'Un elemento solo siempre vale <b>0</b>. Por eso es fácil ver si cambió al otro lado de la reacción.'); },
+    function () { return mc('En una reacción redox…', 'una sustancia se oxida y otra se reduce al mismo tiempo', ['solo hay oxidación', 'solo hay reducción', 'ningún número de oxidación cambia'], 'Los electrones que pierde una sustancia los gana la otra: <b>oxidación y reducción van juntas</b>.'); }
   ])();
   var r = pick(RX);
   if (lv === 2) {
@@ -374,7 +393,7 @@ T.push({ id: 'redox', name: 'Redox', hoja: 'Hoja 7', gen: function (lv) {
     return { q: 'En <b>' + eqHtml(r.e, r.e[2]) + '</b>, el <b>' + d[0] + '</b> pasa de ' + nox(d[1]) + ' a ' + nox(d[2]) + '. ¿Se oxida o se reduce?', parts: [{ k: 'mc', opts: ['Se oxida', 'Se reduce'], ans: w === 'ox' ? 0 : 1 }], sol: rxSol(r) };
   }
   var bals = RX.filter(function (x) { return x.bal; });
-  if (rnd(3) === 0) { var b = pick(bals); return { q: 'Balancea por redox: primero ve qué se oxida y qué se reduce, iguala los electrones y termina por tanteo.', parts: [{ k: 'coef', eq: b.e, given: b.e[2].map(function () { return null; }), ans: b.e[2] }], sol: rxSol(b) }; }
+  if (rnd(5) === 0) { var b = pick(bals); return { q: 'Balancea por redox: primero ve qué se oxida y qué se reduce, iguala los electrones y termina por tanteo.', parts: [{ k: 'coef', eq: b.e, given: b.e[2].map(function () { return null; }), ans: b.e[2] }], sol: rxSol(b) }; }
   var els = Object.keys(Object.assign({}, countAtoms(r.e[0].join('')), countAtoms(r.e[1].join(''))));
   return { q: 'En <b>' + eqHtml(r.e, r.e[2]) + '</b>:', parts: [{ k: 'mc', label: '¿Qué elemento se oxida?', opts: els, ans: els.indexOf(r.ox[0]) }, { k: 'mc', label: '¿Qué elemento se reduce?', opts: els, ans: els.indexOf(r.red[0]) }], sol: rxSol(r) };
 } });
@@ -387,7 +406,11 @@ T.push({ id: 'particulas', name: 'Partículas del átomo', hoja: 'Hoja 6', gen: 
     function () { return mc('El número de masa (A) es…', 'protones + neutrones', ['protones + electrones', 'solo neutrones', 'solo protones'], 'A = <b>protones + neutrones</b> (las partículas del núcleo).'); },
     function () { return mc('Un ion con carga <b>positiva</b> (catión) se formó porque el átomo…', 'perdió electrones', ['ganó electrones', 'perdió protones', 'ganó protones'], 'Los protones no cambian. Si pierde electrones queda con más + que − → <b>positivo</b>.'); },
     function () { return mc('¿Qué partícula tiene carga negativa?', 'electrón', ['protón', 'neutrón', 'núcleo'], 'El <b>electrón</b> es negativo, el protón positivo y el neutrón no tiene carga.'); },
-    function () { return mc('¿Dónde se encuentran los protones y neutrones?', 'en el núcleo', ['alrededor del núcleo', 'en los orbitales', 'en la capa de valencia'], 'Protones y neutrones están en el <b>núcleo</b>; los electrones, alrededor.'); }
+    function () { return mc('¿Qué partícula <b>no</b> tiene carga?', 'neutrón', ['protón', 'electrón', 'ion'], 'El <b>neutrón</b> es neutro; el protón es positivo y el electrón negativo.'); },
+    function () { return mc('¿Dónde se encuentran los protones y neutrones?', 'en el núcleo', ['alrededor del núcleo', 'en los orbitales', 'en la capa de valencia'], 'Protones y neutrones están en el <b>núcleo</b>; los electrones, alrededor.'); },
+    function () { var s = pick(['Na', 'Mg', 'Al', 'C', 'N', 'O', 'S', 'Cl', 'K', 'Ca']), e = EL[s]; return mc('En <sup>' + e.A + '</sup>' + s + ', ¿qué indica el ' + e.A + '?', 'el número de masa (protones + neutrones)', ['el número de protones', 'el número de electrones', 'el número de neutrones'], 'El número de arriba es <b>A, el número de masa</b> = protones + neutrones. Los protones son Z = ' + e.Z + '.'); },
+    function () { var s = pick(['Li', 'C', 'N', 'O', 'F', 'Na', 'Mg', 'S', 'Cl', 'Ca']), e = EL[s]; return mc('Un átomo <b>neutro</b> de ' + e.n + ' tiene Z = ' + e.Z + '. ¿Cuántos electrones tiene?', String(e.Z), [String(e.Z + 1), String(e.Z - 1), String(e.A)], 'Neutro = tantos electrones como protones: <b>' + e.Z + '</b>.'); },
+    function () { var io = pick([['Cl', -1], ['O', -2], ['S', -2], ['F', -1], ['Na', 1], ['Ca', 2], ['Al', 3], ['Mg', 2]]), neg = io[1] < 0; return mc('El ion ' + ion(io[0], io[1]) + ' tiene ' + (neg ? 'más' : 'menos') + ' electrones que protones. ¿Qué le pasó al átomo?', neg ? 'ganó ' + (-io[1]) + ' electrón(es)' : 'perdió ' + io[1] + ' electrón(es)', [neg ? 'perdió ' + (-io[1]) + ' electrón(es)' : 'ganó ' + io[1] + ' electrón(es)', 'ganó protones', 'perdió protones'], 'Los protones nunca cambian. Carga ' + (neg ? 'negativa → <b>ganó</b> electrones.' : 'positiva → <b>perdió</b> electrones.')); }
   ])();
   var io = pick(IONS), s = io[0], c = lv === 2 ? (rnd(2) ? 0 : io[1]) : io[1], e = EL[s], p = e.Z, n = e.A - e.Z, el = p - c;
   var sp = c ? ion(s, c) : s;
@@ -402,8 +425,11 @@ var ISO = [['Cl', [[35, 75.77], [37, 24.23]]], ['Cu', [[63, 69.17], [65, 30.83]]
 function massList(f) { var c = countAtoms(f); return Object.keys(c).map(function (e) { return e + ' ' + MASS[e]; }).join(' · '); }
 function mmSol(f) { var c = countAtoms(f), rows = Object.keys(c).map(function (e) { return e + ': ' + c[e] + ' × ' + MASS[e] + ' = ' + r1(c[e] * MASS[e]); }); return rows.join('<br>') + '<br>Total = <b>' + molarMass(f) + ' g/mol</b>'; }
 T.push({ id: 'masa', name: 'Masa molar e isótopos', hoja: 'Hoja 7', gen: function (lv) {
-  if (lv === 1) { var f = pick(MMF), c = countAtoms(f), el = pick(Object.keys(c));
-    return { q: '¿Cuántos átomos de <b>' + el + '</b> hay en <b>' + F(f) + '</b>?', parts: [{ k: 'num', ans: c[el], tol: 0, label: 'Átomos de ' + el }], sol: 'En ' + F(f) + ' hay <b>' + c[el] + '</b> ' + el + (/\(/.test(f) ? '. Recuerda: el número fuera del paréntesis multiplica todo lo de adentro.' : '.') }; }
+  if (lv === 1) {
+    if (rnd(4) === 0) return mc('¿En qué unidades se da la masa molar?', 'g/mol', ['g', 'mol', 'uma/g'], 'La masa molar dice cuántos gramos pesa 1 mol de la sustancia: <b>g/mol</b>.');
+    var f = pick(MMF), c = countAtoms(f), el = pick(Object.keys(c)), tot = r1(c[el] * MASS[el]);
+    return { q: 'En <b>' + F(f) + '</b> hay ' + c[el] + ' átomo' + (c[el] > 1 ? 's' : '') + ' de <b>' + el + '</b>. Si cada ' + el + ' pesa ' + MASS[el] + ', ¿cuánto aportan en total a la masa molar?', parts: [{ k: 'num', ans: tot, tol: 0.05, label: 'Aporte del ' + el }], sol: c[el] + ' × ' + MASS[el] + ' = <b>' + tot + '</b>. Así se hace con cada elemento y al final se suma todo.' };
+  }
   if (rnd(4) === 0) {
     var iso = pick(ISO), s = iso[0], tot = iso[1].reduce(function (t, x) { return t + x[0] * x[1] / 100; }, 0), ans = Math.round(tot * 100) / 100;
     var parts = iso[1].map(function (x) { return x[0] + ' × ' + (x[1] / 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + ' = ' + (x[0] * x[1] / 100).toFixed(2); });
@@ -423,11 +449,13 @@ T.push({ id: 'masa', name: 'Masa molar e isótopos', hoja: 'Hoja 7', gen: functi
 var h = 6.626e-34, cLight = 3.0e8;
 T.push({ id: 'planck', name: 'Luz y energía (Planck)', hoja: 'Hoja 6', gen: function (lv) {
   if (lv === 1) return pick([
-    function () { var a = pick([[400, 700], [450, 650], [380, 600]]); return mc('¿Qué luz tiene <b>más energía</b>: la de ' + a[0] + ' nm o la de ' + a[1] + ' nm?', a[0] + ' nm', [a[1] + ' nm', 'Tienen la misma'], 'Menor longitud de onda → mayor frecuencia → <b>más energía</b>: ' + a[0] + ' nm.'); },
+    function () { var a = pick([[400, 700], [450, 650], [380, 600], [420, 560]]); return mc('¿Qué luz tiene <b>más energía</b>: la de ' + a[0] + ' nm o la de ' + a[1] + ' nm?', a[0] + ' nm', [a[1] + ' nm', 'Tienen la misma'], 'Menor longitud de onda → mayor frecuencia → <b>más energía</b>: ' + a[0] + ' nm.'); },
     function () { return mc('Si la longitud de onda (λ) aumenta, la frecuencia (ν)…', 'disminuye', ['aumenta', 'no cambia'], 'c = λ · ν y c es constante: si λ sube, <b>ν baja</b>.'); },
+    function () { return mc('Si la frecuencia (ν) de una luz aumenta, su energía…', 'aumenta', ['disminuye', 'no cambia'], 'E = h · ν: energía y frecuencia son <b>directamente proporcionales</b>.'); },
+    function () { return mc('¿Qué luz tiene más energía?', 'la violeta', ['la roja', 'las dos igual'], 'La violeta tiene menor λ (≈ 400 nm) que la roja (≈ 700 nm) → mayor frecuencia → <b>más energía</b>.'); },
     function () { return mc('¿En qué unidades se mide la frecuencia?', 'Hz (1/s)', ['nm', 'J', 'm/s'], 'La frecuencia se mide en <b>hertz (Hz)</b> = 1/s. La energía en J y la longitud de onda en m o nm.'); },
     function () { return mc('¿Qué fórmula relaciona la energía con la frecuencia?', 'E = h · ν', ['E = c · λ', 'E = h ÷ ν', 'E = m · c'], 'Ecuación de Planck: <b>E = h · ν</b>, con h = 6.626 × 10⁻³⁴ J·s.'); },
-    function () { return mc('¿Cuántos metros son 500 nm?', '5.0 × 10<sup>−7</sup> m', ['5.0 × 10<sup>−9</sup> m', '5.0 × 10<sup>−6</sup> m', '500 × 10<sup>9</sup> m'], '1 nm = 10⁻⁹ m → 500 × 10⁻⁹ = <b>5.0 × 10⁻⁷ m</b>.'); }
+    function () { var n = pick([400, 450, 500, 550, 600, 650, 700, 750]), m = (n / 100).toFixed(1); return mc('¿Cuántos metros son ' + n + ' nm?', m + ' × 10<sup>−7</sup> m', [m + ' × 10<sup>−9</sup> m', m + ' × 10<sup>−6</sup> m', n + ' × 10<sup>9</sup> m'], '1 nm = 10⁻⁹ m → ' + n + ' × 10⁻⁹ m = <b>' + m + ' × 10⁻⁷ m</b> (recorres el punto 2 lugares y sumas 2 al exponente).'); }
   ])();
   var lam = (38 + rnd(38)) * 10, lm = lam * 1e-9, nu = cLight / lm, E = h * nu;
   var sol = 'λ = ' + lam + ' nm = ' + sci(lm, 1) + ' m<br>ν = c ÷ λ = 3.0 × 10<sup>8</sup> ÷ ' + sci(lm, 1) + ' = <b>' + sci(nu) + ' Hz</b><br>E = h × ν = 6.626 × 10<sup>−34</sup> × ' + sci(nu) + ' = <b>' + sci(E) + ' J</b>';
@@ -440,23 +468,139 @@ T.push({ id: 'planck', name: 'Luz y energía (Planck)', hoja: 'Hoja 6', gen: fun
 } });
 
 // 12 ----- Polaridad y Lewis -----
-var PAIRS = (function () { var ks = Object.keys(EN), out = []; ks.forEach(function (a, i) { ks.slice(i).forEach(function (b) { var d = Math.round(Math.abs(EN[a] - EN[b]) * 10) / 10; if (Math.abs(d - 0.4) > 0.05 && Math.abs(d - 1.7) > 0.05) out.push([a, b, d]); }); }); return out; })();
+var METALS_EN = ['Li', 'Na', 'K', 'Mg', 'Ca', 'Al'];
+var PAIRS = (function () { var ks = Object.keys(EN), out = []; ks.forEach(function (a, i) { ks.slice(i).forEach(function (b) {
+  var am = METALS_EN.indexOf(a) >= 0, bm = METALS_EN.indexOf(b) >= 0;
+  if (am && bm) return;                                   // metal–metal: enlace metálico, no aplica la regla
+  if ((a === 'H' && bm) || (b === 'H' && am)) return;     // H con metal: hidruros, la regla de ΔEN no aplica
+  var d = Math.round(Math.abs(EN[a] - EN[b]) * 10) / 10; if (Math.abs(d - 0.4) > 0.05 && Math.abs(d - 1.7) > 0.05) out.push([a, b, d]); }); }); return out; })();
 function bondType(d) { return d >= 1.7 ? 'Iónico' : d > 0.4 ? 'Covalente polar' : 'Covalente no polar'; }
 var VALEL = ['H', 'Li', 'Na', 'K', 'Mg', 'Ca', 'Be', 'Al', 'C', 'Si', 'N', 'P', 'O', 'S', 'F', 'Cl', 'Br', 'I', 'Ne', 'Ar'];
+var VAL = { H: 1, Li: 1, Na: 1, K: 1, Mg: 2, Ca: 2, Be: 2, Al: 3, C: 4, Si: 4, N: 5, P: 5, O: 6, S: 6, F: 7, Cl: 7, Br: 7, I: 7, Ne: 8, Ar: 8 };
+
+// ---- dibujos de Lewis (SVG) ----
+var CM = '#2563eb', CN = '#ea580c';           // azul: metal (o átomo de afuera) · naranja: no metal (o átomo central)
+var SIDES = ['t', 'r', 'b', 'l'], DIRS = { t: [0, -1], r: [1, 0], b: [0, 1], l: [-1, 0] }, OPP = { t: 'b', b: 't', l: 'r', r: 'l' };
+function svgOpen(w, h) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Estructura de Lewis" style="max-width:100%;vertical-align:middle">'; }
+function sym(x, y, s, size) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="' + (size || 22) + '" font-weight="700" font-family="system-ui,sans-serif" fill="#1a1a1a">' + s + '</text>'; }
+function sup(x, y, t) { return '<text x="' + x + '" y="' + y + '" font-size="14" font-weight="700" font-family="system-ui,sans-serif" fill="#1a1a1a">' + t + '</text>'; }
+function dot(x, y, c) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.4" fill="' + c + '"/>'; }
+function sideDots(x, y, s, side, cols) {
+  var d = DIRS[side], off = d[0] ? (s.length > 1 ? 21 : 15) : 17, cx = x + d[0] * off, cy = y + d[1] * off, out = '';
+  if (cols.length === 1) return dot(cx, cy, cols[0]);
+  cols.forEach(function (c, i) { var k = i ? 4.5 : -4.5; out += d[0] ? dot(cx, cy + k, c) : dot(cx + k, cy, c); });
+  return out;
+}
+function spread(cols) { var res = { t: [], r: [], b: [], l: [] }; cols.forEach(function (c, i) { res[SIDES[i % 4]].push(c); }); return res; }  // uno por lado y luego en pares
+function atomDots(x, y, s, groups) { var out = ''; SIDES.forEach(function (sd) { if (groups[sd] && groups[sd].length) out += sideDots(x, y, s, sd, groups[sd]); }); return out; }
+function rep(c, n) { var a = []; for (var i = 0; i < n; i++) a.push(c); return a; }
+function chTxt(n, sign) { return (n > 1 ? n : '') + (sign > 0 ? '+' : '−'); }
+function elemSVG(s, n, col) { return svgOpen(90, 76) + sym(45, 38, s) + atomDots(45, 38, s, spread(rep(col, n))) + '</svg>'; }
+
+var MOLS = [
+  { f: 'H2', c: 'H', nb: [['H', 'r']] }, { f: 'Cl2', c: 'Cl', nb: [['Cl', 'r']] }, { f: 'F2', c: 'F', nb: [['F', 'r']] },
+  { f: 'HCl', c: 'Cl', nb: [['H', 'l']] }, { f: 'HF', c: 'F', nb: [['H', 'l']] }, { f: 'H2O', c: 'O', nb: [['H', 'l'], ['H', 'r']] },
+  { f: 'NH3', c: 'N', nb: [['H', 'l'], ['H', 'r'], ['H', 'b']] }, { f: 'CH4', c: 'C', nb: [['H', 'l'], ['H', 'r'], ['H', 'b'], ['H', 't']] }
+];
+function molInfo(m) { var bonded = m.nb.map(function (n) { return n[1]; }); var free = ['t', 'b', 'l', 'r'].filter(function (s) { return bonded.indexOf(s) < 0; }); return { free: free, pairs: (VAL[m.c] - m.nb.length) / 2, nbPairs: (VAL[m.nb[0][0]] - 1) / 2 }; }
+function molSVG(m, v) {
+  v = v || {}; var W = 200, H = 150, cx = 100, cy = 75, info = molInfo(m), out = svgOpen(W, H);
+  var homo = m.nb.every(function (n) { return n[0] === m.c; }), colC = CN, colN = homo ? CN : CM;
+  if (v.ionic) {   // distractor: dibujado como si fuera iónico
+    var D0 = 62; out += '<text x="' + (cx - 26) + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" font-size="40" fill="#1a1a1a">[</text><text x="' + (cx + 26) + '" y="' + cy + '" text-anchor="middle" dominant-baseline="central" font-size="40" fill="#1a1a1a">]</text>';
+    out += sym(cx, cy, m.c) + atomDots(cx, cy, m.c, { t: [colC, colC], r: [colC, colC], b: [colC, colC], l: [colC, colC] }) + sup(cx + 32, cy - 14, chTxt(m.nb.length, -1));
+    m.nb.forEach(function (n, i) { var d = DIRS[n[1]], x = cx + d[0] * D0 * (d[0] ? 1.15 : 1), y = cy + d[1] * D0; if (n[1] === 't' || n[1] === 'b') x += 34; out += sym(x, y, n[0]) + sup(x + 8, y - 14, '+'); });
+    return out + '</svg>';
+  }
+  var D = m.c.length > 1 || m.nb[0][0].length > 1 ? 60 : 54;
+  out += sym(cx, cy, m.c);
+  var pc = Math.max(0, Math.min(info.free.length, info.pairs + (v.cpd || 0))), g = {};
+  for (var i = 0; i < pc; i++) g[info.free[i]] = [colC, colC];
+  out += atomDots(cx, cy, m.c, g);
+  m.nb.forEach(function (n) {
+    var d = DIRS[n[1]], x = cx + d[0] * D, y = cy + d[1] * D, mx = (cx + x) / 2, my = (cy + y) / 2;
+    var bc = v.bond1 ? [colC] : [colC, colN];
+    bc.forEach(function (c, k) { var o = bc.length === 1 ? 0 : (k ? 4.5 : -4.5); out += d[0] ? dot(mx, my + o, c) : dot(mx + o, my, c); });
+    out += sym(x, y, n[0]);
+    var np = v.nonb ? 0 : (VAL[n[0]] - 1) / 2, sides = SIDES.filter(function (s) { return s !== OPP[n[1]]; }), gg = {};
+    if (v.nbExtra && n[0] === 'H') gg[n[1]] = [colN, colN];
+    for (var j = 0; j < np; j++) gg[sides[j]] = [colN, colN];
+    out += atomDots(x, y, n[0], gg);
+  });
+  return out + '</svg>';
+}
+var IONIC = [['Na', 'Cl'], ['K', 'Cl'], ['Na', 'F'], ['Li', 'F'], ['K', 'Br'], ['Mg', 'O'], ['Ca', 'O'], ['Mg', 'S'], ['Na', 'Br'], ['Ca', 'S']];
+function ionSVG(M, X, v) {
+  var n = VAL[M], vx = VAL[X], out = svgOpen(220, 100), y = 50;
+  if (v === 'none') return out + sym(55, y, M) + atomDots(55, y, M, spread(rep(CM, n))) + sym(150, y, X) + atomDots(150, y, X, spread(rep(CN, vx))) + '</svg>';
+  if (v === 'cov') {
+    var g = spread(rep(CN, vx - 1)); delete g.l; var rest = rep(CN, vx - 1), gg = { t: [], r: [], b: [] }; rest.forEach(function (c, i) { gg[['t', 'r', 'b'][i % 3]].push(c); });
+    out += sym(80, y, M) + sym(140, y, X) + dot(110, y - 4.5, CM) + dot(110, y + 4.5, CN) + atomDots(140, y, X, gg);
+    if (n > 1) out += atomDots(80, y, M, spread(rep(CM, n - 1)));
+    return out + '</svg>';
+  }
+  var cols = rep(CN, vx).concat(rep(CM, n)), gp = { t: cols.slice(0, 2), r: cols.slice(2, 4), b: cols.slice(4, 6), l: cols.slice(6, 8) };
+  var sm = v === 'rev' ? -1 : 1;
+  out += sym(45, y, M) + sup(M.length > 1 ? 62 : 56, y - 14, chTxt(n, sm));
+  out += '<text x="112" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="44" fill="#1a1a1a">[</text><text x="188" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-size="44" fill="#1a1a1a">]</text>';
+  out += sym(150, y, X) + atomDots(150, y, X, gp) + sup(196, y - 18, chTxt(n, -sm));
+  return out + '</svg>';
+}
+function dotKey(a, ca, b, cb) { return '<div class="hint"><span style="color:' + ca + ';font-size:1.2em">●</span> electrones del ' + a + (b ? ' · <span style="color:' + cb + ';font-size:1.2em">●</span> electrones del ' + b : '') + '</div>'; }
+function elemLewisQ(withGroup) {
+  var s = pick(VALEL), e = EL[s], v = VAL[s], col = e.m ? CM : CN;
+  var wrong = shuffle([v - 1, v + 1, v + 2, v - 2].filter(function (n) { return n >= 1 && n <= 8 && n !== v; })).slice(0, 3);
+  var opts = shuffle([v].concat(wrong)), q = '¿Cuál es la estructura de Lewis del <b>' + e.n + '</b> (' + s + ')' + (withGroup ? ', que está en el grupo ' + e.g : '') + '?';
+  return { q: q, parts: [{ k: 'mc', opts: opts.map(function (n) { return elemSVG(s, n, col); }), ans: opts.indexOf(v) }], sol: 'El ' + s + ' está en el grupo ' + e.g + ' → <b>' + v + ' electrones de valencia</b> → ' + v + ' punto' + (v > 1 ? 's' : '') + ' (uno por lado y después en pares).' };
+}
+function compLewisQ() {
+  if (rnd(2)) {
+    var p = pick(IONIC), M = p[0], X = p[1], n = VAL[M], f = M + X;
+    var vs = ['ok', 'none', 'cov', 'rev'], opts = shuffle(vs);
+    return { q: '¿Cuál es la estructura de Lewis del <b>' + F(f) + '</b>?' + dotKey(M + ' (metal)', CM, X + ' (no metal)', CN), parts: [{ k: 'mc', opts: opts.map(function (x) { return ionSVG(M, X, x); }), ans: opts.indexOf('ok') }],
+      sol: 'Metal + no metal → <b>iónico</b>. El ' + M + ' <b>pierde</b> ' + n + ' electrón' + (n > 1 ? 'es' : '') + ' (queda ' + ion(M, n) + ') y el ' + X + ' los <b>gana</b> hasta tener 8 (queda ' + ion(X, -n) + '). Por eso el ' + X + ' tiene ' + VAL[X] + ' puntos naranjas y ' + n + ' azul' + (n > 1 ? 'es' : '') + ', entre corchetes con su carga. No se comparten: se transfieren.' };
+  }
+  var m = pick(MOLS), info = molInfo(m), cands = [{ bond1: 1 }, { ionic: 1 }];
+  if (info.pairs > 0) cands.push({ cpd: -1 });
+  if (info.free.length > info.pairs) cands.push({ cpd: 1 });
+  if (info.nbPairs > 0) cands.push({ nonb: 1 });
+  if (m.nb[0][0] === 'H' && m.c !== 'H') cands.push({ nbExtra: 1 });
+  var picks = [{}].concat(shuffle(cands).slice(0, 3)), svgs = picks.map(function (x) { return molSVG(m, x); }), order = shuffle([0, 1, 2, 3].slice(0, svgs.length));
+  var homo = m.nb[0][0] === m.c, n0 = m.nb[0][0];
+  var key = homo ? dotKey(m.c, CN) : dotKey(m.c, CN, n0, CM);
+  var tot = m.c === 'H' ? 2 : 8;
+  return { q: '¿Cuál es la estructura de Lewis del <b>' + F(m.f) + '</b>?' + key, parts: [{ k: 'mc', opts: order.map(function (i) { return svgs[i]; }), ans: order.indexOf(0) }],
+    sol: 'Dos no metales → <b>covalente</b>: comparten electrones. Cada enlace es un <b>par compartido</b> (un punto de cada átomo). El ' + m.c + ' tiene ' + VAL[m.c] + ' electrones de valencia: usa ' + m.nb.length + ' en enlace' + (m.nb.length > 1 ? 's' : '') + ' y le quedan ' + info.pairs + ' par' + (info.pairs === 1 ? '' : 'es') + ' solo' + (info.pairs === 1 ? '' : 's') + ' → ' + tot + ' electrones alrededor.' + (n0 === 'H' && !homo ? ' Cada H queda con 2.' : '') };
+}
+
 T.push({ id: 'enlace', name: 'Polaridad y Lewis', hoja: 'Hoja 6', gen: function (lv) {
-  if (lv === 1) return pick([
-    function () { return mc('Si la diferencia de electronegatividad (ΔEN) es <b>1.7 o más</b>, el enlace es…', 'iónico', ['covalente polar', 'covalente no polar', 'metálico'], 'ΔEN ≥ 1.7 → <b>iónico</b>; entre 0.4 y 1.7 → polar; menos de 0.4 → no polar.'); },
-    function () { return mc('Dos átomos <b>iguales</b> (como Cl–Cl) forman un enlace…', 'covalente no polar', ['iónico', 'covalente polar', 'metálico'], 'Átomos iguales → ΔEN = 0 → <b>covalente no polar</b>.'); },
-    function () { return mc('Los electrones de valencia se dibujan en la estructura de Lewis como…', 'puntos alrededor del símbolo', ['números arriba del símbolo', 'flechas', 'el número de grupo'], 'En Lewis, cada electrón de valencia es un <b>punto</b> alrededor del símbolo.'); },
-    function () { return mc('La regla del octeto dice que los átomos tienden a tener…', '8 electrones de valencia', ['8 protones', '2 electrones de valencia', '8 neutrones'], 'Regla del octeto: <b>8 electrones</b> en la última capa (el H busca 2).'); }
-  ])();
-  if (rnd(3) === 0) { var s = pick(VALEL), e = EL[s], v = e.g > 12 ? e.g - 10 : e.g;
-    return { q: '¿Cuántos electrones de valencia tiene el <b>' + e.n + '</b> (' + s + ')' + (lv === 2 ? ', que está en el grupo ' + e.g : '') + '? Son los puntos que dibujarías en su estructura de Lewis.', parts: [{ k: 'num', ans: v, tol: 0, label: 'Electrones de valencia' }], sol: 'El ' + s + ' está en el grupo ' + e.g + ' → <b>' + v + '</b> electrones de valencia (último dígito del grupo).' }; }
-  var p = pick(PAIRS), a = p[0], b = p[1], d = p[2], hi = EN[a] >= EN[b] ? a : b, lo = hi === a ? b : a;
-  var sol = 'ΔEN = ' + EN[hi].toFixed(1) + ' − ' + EN[lo].toFixed(1) + ' = <b>' + d.toFixed(1) + '</b> → <b>' + bondType(d).toLowerCase() + '</b>.';
-  var lab = a + '–' + b + ' (' + a + ' ' + EN[a].toFixed(1) + (a === b ? '' : ', ' + b + ' ' + EN[b].toFixed(1)) + ')';
-  if (lv === 2) return { q: 'Enlace <b>' + lab + '</b>. Calcula ΔEN (mayor − menor) y di qué tipo de enlace es.', parts: [{ k: 'num', ans: d, tol: 0.05, label: 'ΔEN' }, { k: 'mc', label: 'Tipo de enlace', opts: ['Iónico', 'Covalente polar', 'Covalente no polar'], ans: ['Iónico', 'Covalente polar', 'Covalente no polar'].indexOf(bondType(d)) }], sol: sol };
-  return { q: '¿Qué tipo de enlace forman <b>' + lab + '</b>?', parts: [{ k: 'mc', opts: ['Iónico', 'Covalente polar', 'Covalente no polar'], ans: ['Iónico', 'Covalente polar', 'Covalente no polar'].indexOf(bondType(d)) }], sol: sol };
+  if (lv === 1) {
+    if (rnd(2)) return elemLewisQ(true);
+    return pick([
+      function () { return mc('Si la diferencia de electronegatividad (ΔEN) es <b>1.7 o más</b>, el enlace es…', 'iónico', ['covalente polar', 'covalente no polar', 'metálico'], 'ΔEN ≥ 1.7 → <b>iónico</b>; entre 0.4 y 1.7 → polar; menos de 0.4 → no polar.'); },
+      function () { return mc('Dos átomos <b>iguales</b> (como Cl–Cl) forman un enlace…', 'covalente no polar', ['iónico', 'covalente polar', 'metálico'], 'Átomos iguales → ΔEN = 0 → <b>covalente no polar</b>.'); },
+      function () { return mc('Entre un <b>metal y un no metal</b> (como Na y Cl) normalmente se forma un enlace…', 'iónico', ['covalente no polar', 'covalente polar', 'metálico'], 'El metal le <b>transfiere</b> electrones al no metal → enlace <b>iónico</b>.'); },
+      function () { return mc('En un enlace <b>covalente</b>, los electrones…', 'se comparten entre los átomos', ['se transfieren de un átomo a otro', 'se pierden', 'se quedan en el núcleo'], 'Covalente = electrones <b>compartidos</b>. Iónico = electrones transferidos.'); },
+      function () { return mc('Los electrones de valencia se dibujan en la estructura de Lewis como…', 'puntos alrededor del símbolo', ['números arriba del símbolo', 'flechas', 'el número de grupo'], 'En Lewis, cada electrón de valencia es un <b>punto</b> alrededor del símbolo.'); },
+      function () { return mc('La regla del octeto dice que los átomos tienden a tener…', '8 electrones de valencia', ['8 protones', '2 electrones de valencia', '8 neutrones'], 'Regla del octeto: <b>8 electrones</b> en la última capa (el H busca 2).'); },
+      function () { var s = pick(['C', 'N', 'O', 'F', 'Cl', 'S', 'P', 'Mg', 'Al', 'Na']), v = VAL[s]; return mc('¿Cuántos puntos lleva el <b>' + EL[s].n + '</b> (' + s + ', grupo ' + EL[s].g + ') en su estructura de Lewis?', String(v), shuffle([v - 1, v + 1, v + 2, EL[s].g].filter(function (n) { return n !== v && n > 0; }).map(String)), 'Grupo ' + EL[s].g + ' → <b>' + v + '</b> electrones de valencia → ' + v + ' puntos.'); }
+    ])();
+  }
+  if (lv === 2) {
+    var r = rnd(3);
+    if (r === 0) return elemLewisQ(false);
+    if (r === 1) { var s = pick(VALEL), e = EL[s], v = VAL[s];
+      return { q: '¿Cuántos electrones de valencia tiene el <b>' + e.n + '</b> (' + s + '), que está en el grupo ' + e.g + '? Son los puntos que dibujarías en su estructura de Lewis.', parts: [{ k: 'num', ans: v, tol: 0, label: 'Electrones de valencia' }], sol: 'El ' + s + ' está en el grupo ' + e.g + ' → <b>' + v + '</b> electrones de valencia (último dígito del grupo).' }; }
+    var p = pick(PAIRS), a = p[0], b = p[1], d = p[2], hi = EN[a] >= EN[b] ? a : b, lo = hi === a ? b : a;
+    var sol = 'ΔEN = ' + EN[hi].toFixed(1) + ' − ' + EN[lo].toFixed(1) + ' = <b>' + d.toFixed(1) + '</b> → <b>' + bondType(d).toLowerCase() + '</b>.';
+    var lab = a + '–' + b + ' (' + a + ' ' + EN[a].toFixed(1) + (a === b ? '' : ', ' + b + ' ' + EN[b].toFixed(1)) + ')';
+    return { q: 'Enlace <b>' + lab + '</b>. Calcula ΔEN (mayor − menor) y di qué tipo de enlace es.', parts: [{ k: 'num', ans: d, tol: 0.05, label: 'ΔEN' }, { k: 'mc', label: 'Tipo de enlace', opts: ['Iónico', 'Covalente polar', 'Covalente no polar'], ans: ['Iónico', 'Covalente polar', 'Covalente no polar'].indexOf(bondType(d)) }], sol: sol };
+  }
+  if (rnd(5) < 2) return compLewisQ();
+  var p3 = pick(PAIRS), a3 = p3[0], b3 = p3[1], d3 = p3[2], hi3 = EN[a3] >= EN[b3] ? a3 : b3, lo3 = hi3 === a3 ? b3 : a3;
+  var lab3 = a3 + '–' + b3 + ' (' + a3 + ' ' + EN[a3].toFixed(1) + (a3 === b3 ? '' : ', ' + b3 + ' ' + EN[b3].toFixed(1)) + ')';
+  return { q: '¿Qué tipo de enlace forman <b>' + lab3 + '</b>?', parts: [{ k: 'mc', opts: ['Iónico', 'Covalente polar', 'Covalente no polar'], ans: ['Iónico', 'Covalente polar', 'Covalente no polar'].indexOf(bondType(d3)) }],
+    sol: 'ΔEN = ' + EN[hi3].toFixed(1) + ' − ' + EN[lo3].toFixed(1) + ' = <b>' + d3.toFixed(1) + '</b> → <b>' + bondType(d3).toLowerCase() + '</b>.' };
 } });
 
 // 13 ----- Teoría -----
@@ -488,7 +632,13 @@ var TH = {
     ['Los elementos de un mismo grupo tienen propiedades químicas parecidas.', true, 'Los del mismo grupo tienen los mismos electrones de valencia; por eso reaccionan parecido, como el Na y el K.'],
     ['La presión de un gas se debe a los choques de sus partículas contra las paredes del recipiente.', true, 'Cada choque empuja un poco la pared; la suma de todos esos choques es la presión.'],
     ['En los líquidos las fuerzas de atracción entre partículas son más fuertes que en los sólidos.', false, 'Es al revés: en los sólidos las fuerzas son más fuertes; por eso sus partículas no se mueven de su lugar.'],
-    ['Los elementos de un mismo periodo tienen el mismo número de capas (niveles) de electrones.', true, 'El número del periodo dice cuántas capas de electrones tiene el átomo: los del periodo 3 tienen 3.']
+    ['Los elementos de un mismo periodo tienen el mismo número de capas (niveles) de electrones.', true, 'El número del periodo dice cuántas capas de electrones tiene el átomo: los del periodo 3 tienen 3.'],
+    ['Los gases tienen volumen fijo.', false, 'Los gases ocupan todo el recipiente: su volumen <b>cambia</b> según el recipiente.'],
+    ['Un elemento está formado por dos o más tipos de átomos.', false, 'Eso describe un compuesto. Un <b>elemento</b> tiene un solo tipo de átomo.'],
+    ['En la tabla periódica, las filas horizontales se llaman grupos.', false, 'Las filas son <b>periodos</b>; las columnas son los grupos.'],
+    ['La evaporación es el paso de gas a líquido.', false, 'Gas → líquido es <b>condensación</b>. La evaporación es líquido → gas.'],
+    ['En un sólido las partículas se mueven libremente por todo el recipiente.', false, 'En un sólido las partículas solo <b>vibran</b> en su lugar; las que se mueven libremente son las de un gas.'],
+    ['Al calentar un sólido, sus partículas vibran más rápido.', true, 'Más temperatura = más energía: las partículas <b>vibran más rápido</b>; si se calienta lo suficiente, se funde.']
   ],
   3: [
     ['Un globo se infla más cuando lo dejas al sol. Según la teoría cinético-molecular, es porque…', 'las partículas del gas se mueven más rápido y chocan con más fuerza', ['el gas gana más partículas', 'las partículas se hacen más grandes', 'el gas se vuelve líquido'], 'Al calentarse, las partículas ganan energía, se mueven más rápido y empujan con más fuerza las paredes del globo. El número de partículas no cambia.'],
