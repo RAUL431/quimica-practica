@@ -61,9 +61,10 @@ var ANH = [
   { f: 'Cl2O7', iu: ['heptóxido de dicloro', 'heptaóxido de dicloro'], tr: 'anhídrido perclórico', el: 'Cl', no: 7, ion: 'perclorato' },
   { f: 'P2O5', iu: ['pentóxido de difósforo', 'pentaóxido de difósforo'], tr: 'anhídrido fosfórico', el: 'P', no: 5, ion: 'fosfato' }
 ];
-var MOLEC = [{ f: 'CO', n: ['monóxido de carbono'] }, { f: 'CCl4', n: ['tetracloruro de carbono'] }, { f: 'PCl3', n: ['tricloruro de fósforo'] },
-  { f: 'PCl5', n: ['pentacloruro de fósforo'] }, { f: 'CS2', n: ['disulfuro de carbono'] }, { f: 'SF6', n: ['hexafluoruro de azufre'] },
-  { f: 'NO', n: ['monóxido de nitrógeno'] }, { f: 'N2O4', n: ['tetróxido de dinitrógeno', 'tetraóxido de dinitrógeno'] }];
+// Solo no metal + no metal SIN oxígeno: los que llevan O se clasifican como óxido ácido (hoja 3).
+var MOLEC = [{ f: 'CCl4', n: ['tetracloruro de carbono'] }, { f: 'PCl3', n: ['tricloruro de fósforo'] }, { f: 'PCl5', n: ['pentacloruro de fósforo'] },
+  { f: 'CS2', n: ['disulfuro de carbono'] }, { f: 'SF6', n: ['hexafluoruro de azufre'] }, { f: 'NCl3', n: ['tricloruro de nitrógeno'] },
+  { f: 'CBr4', n: ['tetrabromuro de carbono'] }, { f: 'SCl2', n: ['dicloruro de azufre'] }];
 
 // elementos representativos para cargas y partículas
 var EL = {
