@@ -573,34 +573,135 @@ function compLewisQ() {
     sol: 'Dos no metales → <b>covalente</b>: comparten electrones. Cada enlace es un <b>par compartido</b> (un punto de cada átomo). El ' + m.c + ' tiene ' + VAL[m.c] + ' electrones de valencia: usa ' + m.nb.length + ' en enlace' + (m.nb.length > 1 ? 's' : '') + ' y le quedan ' + info.pairs + ' par' + (info.pairs === 1 ? '' : 'es') + ' solo' + (info.pairs === 1 ? '' : 's') + ' → ' + tot + ' electrones alrededor.' + (n0 === 'H' && !homo ? ' Cada H queda con 2.' : '') };
 }
 
-T.push({ id: 'enlace', name: 'Polaridad y Lewis', hoja: 'Hoja 6', gen: function (lv) {
+// ---- Lewis por el método N–D–C ----
+// [fórmula(html-free), átomos con conteo, carga, N, D, C, enlaces, carga formal simple {el, val} o null]
+var NDC = [
+  ['H2O', [['H', 2], ['O', 1]], 0], ['NH3', [['H', 3], ['N', 1]], 0], ['CH4', [['H', 4], ['C', 1]], 0], ['HCl', [['H', 1], ['Cl', 1]], 0],
+  ['HF', [['H', 1], ['F', 1]], 0], ['Cl2', [['Cl', 2]], 0], ['O2', [['O', 2]], 0], ['N2', [['N', 2]], 0], ['CO2', [['C', 1], ['O', 2]], 0],
+  ['HCN', [['H', 1], ['C', 1], ['N', 1]], 0], ['H2CO', [['H', 2], ['C', 1], ['O', 1]], 0], ['CCl4', [['C', 1], ['Cl', 4]], 0], ['SO2', [['S', 1], ['O', 2]], 0],
+  ['SO3', [['S', 1], ['O', 3]], 0], ['NH4', [['H', 4], ['N', 1]], 1], ['H3O', [['H', 3], ['O', 1]], 1], ['OH', [['O', 1], ['H', 1]], -1],
+  ['ClO', [['Cl', 1], ['O', 1]], -1], ['ClO2', [['Cl', 1], ['O', 2]], -1], ['ClO3', [['Cl', 1], ['O', 3]], -1], ['ClO4', [['Cl', 1], ['O', 4]], -1],
+  ['NO3', [['N', 1], ['O', 3]], -1], ['CO3', [['C', 1], ['O', 3]], -2], ['SO4', [['S', 1], ['O', 4]], -2], ['PO4', [['P', 1], ['O', 4]], -3]
+];
+// iones con todos los enlaces sencillos (central + O): para carga formal simple
+var FCION = { ClO: 'Cl', ClO2: 'Cl', ClO3: 'Cl', ClO4: 'Cl', SO4: 'S', PO4: 'P' };
+function ndc(it) {
+  var N = 0, D = 0, nN = [], nD = [];
+  it[1].forEach(function (a) { var need = a[0] === 'H' ? 2 : 8; N += a[1] * need; D += a[1] * VAL[a[0]]; nN.push(a[1] + ' ' + a[0] + ' × ' + need); nD.push(a[1] + ' ' + a[0] + ' × ' + VAL[a[0]]); });
+  D -= it[2];
+  var C = N - D;
+  return { N: N, D: D, C: C, E: C / 2, nTxt: nN.join(' + '), dTxt: nD.join(' + ') + (it[2] ? (it[2] < 0 ? ' + ' + (-it[2]) : ' − ' + it[2]) + ' (por la carga)' : '') };
+}
+function ndcName(it) { return it[2] ? ion(it[0], it[2]) : F(it[0]); }
+function fcData(it) {
+  var c = FCION[it[0]], r = ndc(it), nO = it[1][1][1], bonds = nO;              // un enlace sencillo con cada O
+  var loneC = r.D - 2 * bonds - nO * 6;                                           // electrones solos que le quedan al central
+  return { c: c, nO: nO, lone: loneC, fc: VAL[c] - (loneC + bonds), r: r };
+}
+T.push({ id: 'enlace', name: 'Estructura de Lewis (N–D–C)', hoja: 'Hoja 6', gen: function (lv) {
   if (lv === 1) {
-    if (rnd(2)) return elemLewisQ(true);
+    if (rnd(3) === 0) return elemLewisQ(true);
     return pick([
-      function () { return mc('Si la diferencia de electronegatividad (ΔEN) es <b>1.7 o más</b>, el enlace es…', 'iónico', ['covalente polar', 'covalente no polar', 'metálico'], 'ΔEN ≥ 1.7 → <b>iónico</b>; entre 0.4 y 1.7 → polar; menos de 0.4 → no polar.'); },
-      function () { return mc('Dos átomos <b>iguales</b> (como Cl–Cl) forman un enlace…', 'covalente no polar', ['iónico', 'covalente polar', 'metálico'], 'Átomos iguales → ΔEN = 0 → <b>covalente no polar</b>.'); },
-      function () { return mc('Entre un <b>metal y un no metal</b> (como Na y Cl) normalmente se forma un enlace…', 'iónico', ['covalente no polar', 'covalente polar', 'metálico'], 'El metal le <b>transfiere</b> electrones al no metal → enlace <b>iónico</b>.'); },
-      function () { return mc('En un enlace <b>covalente</b>, los electrones…', 'se comparten entre los átomos', ['se transfieren de un átomo a otro', 'se pierden', 'se quedan en el núcleo'], 'Covalente = electrones <b>compartidos</b>. Iónico = electrones transferidos.'); },
-      function () { return mc('Los electrones de valencia se dibujan en la estructura de Lewis como…', 'puntos alrededor del símbolo', ['números arriba del símbolo', 'flechas', 'el número de grupo'], 'En Lewis, cada electrón de valencia es un <b>punto</b> alrededor del símbolo.'); },
-      function () { return mc('La regla del octeto dice que los átomos tienden a tener…', '8 electrones de valencia', ['8 protones', '2 electrones de valencia', '8 neutrones'], 'Regla del octeto: <b>8 electrones</b> en la última capa (el H busca 2).'); },
-      function () { var s = pick(['C', 'N', 'O', 'F', 'Cl', 'S', 'P', 'Mg', 'Al', 'Na']), v = VAL[s]; return mc('¿Cuántos puntos lleva el <b>' + EL[s].n + '</b> (' + s + ', grupo ' + EL[s].g + ') en su estructura de Lewis?', String(v), shuffle([v - 1, v + 1, v + 2, EL[s].g].filter(function (n) { return n !== v && n > 0; }).map(String)), 'Grupo ' + EL[s].g + ' → <b>' + v + '</b> electrones de valencia → ' + v + ' puntos.'); }
+      function () { return mc('En el método N–D–C, la <b>D</b> significa…', 'electrones disponibles (los de valencia)', ['electrones necesarios para el octeto', 'electrones compartidos', 'número de enlaces'], '<b>D = disponibles</b>: la suma de los electrones de valencia de todos los átomos (más o menos la carga).'); },
+      function () { return mc('En el método N–D–C, la <b>N</b> significa…', 'electrones necesarios (8 por átomo, 2 por cada H)', ['electrones de valencia', 'electrones compartidos', 'número de átomos'], '<b>N = necesarios</b>: 8 por cada átomo para el octeto, excepto el H, que necesita 2.'); },
+      function () { return mc('¿Cuántos electrones <b>necesita</b> el hidrógeno (H) en el método N–D–C?', '2', ['8', '1', '4'], 'El H se completa con <b>2</b> electrones (no con 8).'); },
+      function () { return mc('Si la especie es un ion <b>negativo</b> (por ejemplo, con carga −1), a D le…', 'sumas 1 electrón', ['restas 1 electrón', 'no le haces nada', 'sumas 8 electrones'], 'Carga negativa = electrones de más → <b>se suman</b> a D. Si la carga es positiva, se restan.'); },
+      function () { return mc('Si la especie es un ion <b>positivo</b> (por ejemplo, NH<sub>4</sub><sup>+</sup>), a D le…', 'restas 1 electrón', ['sumas 1 electrón', 'no le haces nada', 'restas 8 electrones'], 'Carga positiva = le faltan electrones → <b>se restan</b> a D.'); },
+      function () { return mc('Una vez que tienes C (compartidos), el número de enlaces es…', 'C ÷ 2', ['C × 2', 'N − D', 'D ÷ 2'], 'Cada enlace es un <b>par</b> de electrones compartidos: enlaces = <b>C ÷ 2</b>.'); }
     ])();
   }
+  var it = pick(NDC), r = ndc(it), nm = ndcName(it);
+  var sol = '<b>N</b> = ' + r.nTxt + ' = <b>' + r.N + '</b><br><b>D</b> = ' + r.dTxt + ' = <b>' + r.D + '</b><br><b>C</b> = N − D = ' + r.N + ' − ' + r.D + ' = <b>' + r.C + '</b> → enlaces = ' + r.C + ' ÷ 2 = <b>' + r.E + '</b>';
   if (lv === 2) {
-    var r = rnd(3);
-    if (r === 0) return elemLewisQ(false);
-    if (r === 1) { var s = pick(VALEL), e = EL[s], v = VAL[s];
-      return { q: '¿Cuántos electrones de valencia tiene el <b>' + e.n + '</b> (' + s + '), que está en el grupo ' + e.g + '? Son los puntos que dibujarías en su estructura de Lewis.', parts: [{ k: 'num', ans: v, tol: 0, label: 'Electrones de valencia' }], sol: 'El ' + s + ' está en el grupo ' + e.g + ' → <b>' + v + '</b> electrones de valencia (último dígito del grupo).' }; }
-    var p = pick(PAIRS), a = p[0], b = p[1], d = p[2], hi = EN[a] >= EN[b] ? a : b, lo = hi === a ? b : a;
-    var sol = 'ΔEN = ' + EN[hi].toFixed(1) + ' − ' + EN[lo].toFixed(1) + ' = <b>' + d.toFixed(1) + '</b> → <b>' + bondType(d).toLowerCase() + '</b>.';
-    var lab = a + '–' + b + ' (' + a + ' ' + EN[a].toFixed(1) + (a === b ? '' : ', ' + b + ' ' + EN[b].toFixed(1)) + ')';
-    return { q: 'Enlace <b>' + lab + '</b>. Calcula ΔEN (mayor − menor) y di qué tipo de enlace es.', parts: [{ k: 'num', ans: d, tol: 0.05, label: 'ΔEN' }, { k: 'mc', label: 'Tipo de enlace', opts: ['Iónico', 'Covalente polar', 'Covalente no polar'], ans: ['Iónico', 'Covalente polar', 'Covalente no polar'].indexOf(bondType(d)) }], sol: sol };
+    var k = rnd(3);
+    if (k === 0) return elemLewisQ(false);
+    if (k === 1) return { q: '<b>' + nm + '</b>: ya tienes N = ' + r.nTxt + ' = ' + r.N + '. Calcula D' + (it[2] ? ' (no olvides la carga)' : '') + '.', parts: [{ k: 'num', ans: r.D, tol: 0, label: 'D (disponibles)' }], sol: sol };
+    return { q: '<b>' + nm + '</b>: N = ' + r.N + ' y D = ' + r.D + '. Completa C y el número de enlaces.', parts: [{ k: 'num', ans: r.C, tol: 0, label: 'C = N − D' }, { k: 'num', ans: r.E, tol: 0, label: 'Enlaces = C ÷ 2' }], sol: sol };
   }
-  if (rnd(5) < 2) return compLewisQ();
-  var p3 = pick(PAIRS), a3 = p3[0], b3 = p3[1], d3 = p3[2], hi3 = EN[a3] >= EN[b3] ? a3 : b3, lo3 = hi3 === a3 ? b3 : a3;
-  var lab3 = a3 + '–' + b3 + ' (' + a3 + ' ' + EN[a3].toFixed(1) + (a3 === b3 ? '' : ', ' + b3 + ' ' + EN[b3].toFixed(1)) + ')';
-  return { q: '¿Qué tipo de enlace forman <b>' + lab3 + '</b>?', parts: [{ k: 'mc', opts: ['Iónico', 'Covalente polar', 'Covalente no polar'], ans: ['Iónico', 'Covalente polar', 'Covalente no polar'].indexOf(bondType(d3)) }],
-    sol: 'ΔEN = ' + EN[hi3].toFixed(1) + ' − ' + EN[lo3].toFixed(1) + ' = <b>' + d3.toFixed(1) + '</b> → <b>' + bondType(d3).toLowerCase() + '</b>.' };
+  var z = rnd(10);
+  if (z < 2) return compLewisQ();
+  if (z < 4) {
+    var fk = pick(Object.keys(FCION)), fi = NDC.filter(function (x) { return x[0] === fk; })[0], d = fcData(fi);
+    return { q: 'En el <b>' + ndcName(fi) + '</b> el ' + d.c + ' está en el centro, unido con un enlace sencillo a cada O. ¿Cuál es la <b>carga formal del ' + d.c + '</b>?<div class="hint">Carga formal = electrones de valencia − (electrones solos + enlaces)</div>', parts: [{ k: 'charge', ans: d.fc, label: 'Carga formal del ' + d.c }],
+      sol: 'N = ' + d.r.N + ', D = ' + d.r.D + ' → ' + d.r.E + ' enlaces (uno con cada O). Cada O se queda con 6 electrones solos y 1 enlace → carga formal 6 − (6 + 1) = <b>−1</b>.<br>Al ' + d.c + ' le quedan ' + d.r.D + ' − ' + (2 * d.nO) + ' − ' + (6 * d.nO) + ' = ' + d.lone + ' electrones solos → ' + VAL[d.c] + ' − (' + d.lone + ' + ' + d.nO + ') = <b>' + nox(d.fc) + '</b>.<br>Comprueba: ' + nox(d.fc) + ' + ' + d.nO + '(−1) = ' + nox(d.fc - d.nO) + ', la carga del ion.' };
+  }
+  return { q: 'Para <b>' + nm + '</b> calcula N, D, C y el número de enlaces.', parts: [{ k: 'num', ans: r.N, tol: 0, label: 'N (necesarios)' }, { k: 'num', ans: r.D, tol: 0, label: 'D (disponibles)' }, { k: 'num', ans: r.C, tol: 0, label: 'C (compartidos)' }, { k: 'num', ans: r.E, tol: 0, label: 'Enlaces' }], sol: sol };
+} });
+
+// ---- Polaridad: el que está más cerca del flúor gana los electrones ----
+// pares [a, b, ganador]; se evitan empates de distancia al F (N–Cl, O–Cl, C–S, C–I, P–H)
+var POLP = [['H', 'F', 'F'], ['H', 'O', 'O'], ['H', 'N', 'N'], ['H', 'Cl', 'Cl'], ['H', 'Br', 'Br'], ['H', 'S', 'S'], ['C', 'F', 'F'], ['C', 'O', 'O'], ['C', 'N', 'N'],
+  ['C', 'Cl', 'Cl'], ['C', 'Br', 'Br'], ['C', 'H', 'C'], ['N', 'O', 'O'], ['N', 'F', 'F'], ['O', 'F', 'F'], ['S', 'O', 'O'], ['P', 'Cl', 'Cl'], ['P', 'O', 'O'],
+  ['Cl', 'F', 'F'], ['Br', 'Cl', 'Cl'], ['S', 'F', 'F'], ['S', 'Cl', 'Cl'], ['I', 'Cl', 'Cl'], ['I', 'F', 'F'], ['Br', 'F', 'F'], ['Na', 'Cl', 'Cl'], ['K', 'F', 'F'], ['Mg', 'O', 'O']];
+var ELN = { F: 'flúor', O: 'oxígeno', N: 'nitrógeno', Cl: 'cloro', Br: 'bromo', I: 'yodo', S: 'azufre', C: 'carbono', H: 'hidrógeno', P: 'fósforo', Na: 'sodio', K: 'potasio', Mg: 'magnesio' };
+function polSol(a, b, w) { var l = w === a ? b : a; return 'El <b>' + w + '</b> está más cerca del flúor que el ' + l + ': es más fuerte y <b>gana</b> los electrones del enlace → ' + w + ' (−) y ' + l + ' (+). La flecha apunta hacia el ' + w + '.'; }
+// moléculas para dibujar: central y sustituyentes en t, r, b, l
+var POLMOL = [
+  { c: 'C', s: { t: 'H', r: 'Cl', b: 'H', l: 'H' } }, { c: 'C', s: { t: 'F', r: 'Cl', b: 'F', l: 'H' } }, { c: 'C', s: { t: 'H', r: 'F', b: 'H', l: 'Br' } },
+  { c: 'C', s: { t: 'Cl', r: 'Cl', b: 'H', l: 'H' } }, { c: 'C', s: { t: 'F', r: 'H', b: 'H', l: 'H' } }, { c: 'C', s: { t: 'Br', r: 'F', b: 'Br', l: 'H' } },
+  { c: 'N', s: { r: 'H', b: 'H', l: 'H' } }, { c: 'O', s: { r: 'H', l: 'H' } }, { c: 'C', s: { t: 'Cl', r: 'F', b: 'Cl', l: 'F' } }, { c: 'C', s: { t: 'H', r: 'O', l: 'H' }, dbl: 'r' }
+];
+var WIN = {}; POLP.forEach(function (p) { WIN[p[0] + p[1]] = p[2]; WIN[p[1] + p[0]] = p[2]; });
+function polMolSVG(m) {
+  var W = 200, H = 160, cx = 100, cy = 80, D = 52, out = svgOpen(W, H);
+  Object.keys(m.s).forEach(function (sd) { var d = DIRS[sd], x = cx + d[0] * D, y = cy + d[1] * D, x1 = cx + d[0] * 14, y1 = cy + d[1] * 14, x2 = x - d[0] * 14, y2 = y - d[1] * 14;
+    if (m.dbl === sd) { var px = d[1] * 3.5, py = d[0] * 3.5; out += '<line x1="' + (x1 + px) + '" y1="' + (y1 + py) + '" x2="' + (x2 + px) + '" y2="' + (y2 + py) + '" stroke="#1a1a1a" stroke-width="2"/><line x1="' + (x1 - px) + '" y1="' + (y1 - py) + '" x2="' + (x2 - px) + '" y2="' + (y2 - py) + '" stroke="#1a1a1a" stroke-width="2"/>'; }
+    else out += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#1a1a1a" stroke-width="2"/>';
+    out += sym(x, y, m.s[sd]); });
+  return out + sym(cx, cy, m.c) + '</svg>';
+}
+T.push({ id: 'polaridad', name: 'Polaridad (el más cercano al flúor)', hoja: 'Hoja 6', gen: function (lv) {
+  var p = pick(POLP), a = p[0], b = p[1], w = p[2], l = w === a ? b : a;
+  if (lv === 1) return pick([
+    function () { return mc('¿Cuál es más fuerte (más electronegativo): <b>' + a + '</b> o <b>' + b + '</b>?', w, [l], polSol(a, b, w)); },
+    function () { return mc('¿Cuál es el elemento <b>más electronegativo</b> (el más fuerte) de la tabla periódica?', 'flúor (F)', ['oxígeno (O)', 'cloro (Cl)', 'hidrógeno (H)'], 'El <b>flúor</b>, arriba a la derecha. Entre dos átomos, gana el que esté más cerca de él.'); },
+    function () { return mc('En un enlace, el átomo que <b>gana</b> los electrones queda con carga…', 'negativa (−)', ['positiva (+)', 'cero'], 'Gana electrones (negativos) → queda <b>(−)</b>. El que pierde queda (+).'); },
+    function () { return mc('La flecha de polaridad de un enlace apunta hacia…', 'el átomo que gana los electrones', ['el átomo que pierde los electrones', 'el átomo más grande', 'el centro de la molécula'], 'La flecha va <b>hacia el más fuerte</b>, el que se queda con los electrones y queda (−).'); },
+    function () { return mc('Para saber cuál átomo gana los electrones de un enlace, te fijas en…', 'cuál está más cerca del flúor en la tabla', ['cuál tiene más protones', 'cuál está más abajo en la tabla', 'cuál tiene el símbolo más largo'], 'Regla de clase: <b>el que esté más cerca del flúor</b> es el más fuerte y gana.'); }
+  ])();
+  if (lv === 2) {
+    var o1 = a + ' (+) · ' + b + ' (−)', o2 = a + ' (−) · ' + b + ' (+)';
+    return { q: 'En el enlace <b>' + a + '–' + b + '</b>, el <b>' + w + '</b> está más cerca del flúor. ¿Cómo quedan las cargas?', parts: [{ k: 'mc', opts: [o1, o2], ans: w === b ? 0 : 1 }], sol: polSol(a, b, w) };
+  }
+  var m = pick(POLMOL), subs = Object.keys(m.s).map(function (sd) { return m.s[sd]; }), uniq = subs.filter(function (x, i) { return subs.indexOf(x) === i; });
+  var x = pick(uniq), wx = WIN[m.c + x], atoms = [m.c].concat(uniq);
+  var strongest = atoms.slice().sort(function (p1, p2) { return EN[p2] - EN[p1]; })[0];
+  var parts = [{ k: 'mc', label: 'En el enlace ' + m.c + '–' + x + ', la flecha apunta hacia…', opts: ['el ' + m.c, 'el ' + x], ans: wx === m.c ? 0 : 1 },
+    { k: 'mc', label: '¿Qué átomo de la molécula es el más fuerte (el más negativo)?', opts: atoms, ans: atoms.indexOf(strongest) }];
+  var sol = 'Enlace ' + m.c + '–' + x + ': ' + polSol(m.c, x, wx) + '<br>De ' + atoms.join(', ') + ', el más cercano al flúor es el <b>' + strongest + '</b>.';
+  return { q: 'Observa la molécula:<div class="center">' + polMolSVG(m) + '</div>', parts: parts, sol: sol };
+} });
+
+// ---- Moles y partículas ----
+var NA = 6.022e23, NAtxt = '6.022 × 10<sup>23</sup>';
+var MOLF = ['H2O', 'CO2', 'NH3', 'CH4', 'O2', 'N2', 'H2SO4', 'C6H12O6', 'HCl', 'HNO3', 'SO2'];  // solo sustancias moleculares (se habla de moléculas)
+var MOLE = [['Fe', 56, 'hierro'], ['Cu', 63.5, 'cobre'], ['Na', 23, 'sodio'], ['C', 12, 'carbono'], ['Al', 27, 'aluminio'], ['Ca', 40, 'calcio'], ['Mg', 24, 'magnesio']];
+function grams(mm, k) { return Math.round(mm * k * 100) / 100; }
+T.push({ id: 'mol', name: 'Moles y partículas', hoja: 'Fórmulas del sitio', gen: function (lv) {
+  if (lv === 1) return pick([
+    function () { return mc('¿Cuántas partículas hay en <b>1 mol</b> de cualquier sustancia?', NAtxt, ['6.022 × 10<sup>−23</sup>', '1 × 10<sup>23</sup>', '602.2'], 'Número de Avogadro: 1 mol = <b>' + NAtxt + '</b> partículas (átomos, moléculas o iones).'); },
+    function () { var f = pick(MOLF); return mc('¿Cuántas moléculas hay en 1 mol de <b>' + F(f) + '</b>?', NAtxt, ['1', countAtoms(f)[Object.keys(countAtoms(f))[0]] + ' × 10<sup>23</sup>', '6.022 × 10<sup>−23</sup>'], 'Un mol de cualquier sustancia tiene <b>' + NAtxt + '</b> partículas; aquí, moléculas de ' + F(f) + '.'); },
+    function () { return mc('Para pasar de <b>gramos a moles</b>…', 'divides entre la masa molar', ['multiplicas por la masa molar', 'multiplicas por 6.022 × 10²³', 'divides entre 6.022 × 10²³'], 'n = gramos ÷ masa molar. Ejemplo: 36 g de H<sub>2</sub>O ÷ 18 g/mol = 2 mol.'); },
+    function () { return mc('Para pasar de <b>moles a partículas</b>…', 'multiplicas por 6.022 × 10²³', ['divides entre 6.022 × 10²³', 'multiplicas por la masa molar', 'divides entre la masa molar'], 'Partículas = moles × <b>' + NAtxt + '</b>.'); },
+    function () { var f = pick(MOLF), c = countAtoms(f), el = pick(Object.keys(c)); return mc('¿Cuántos átomos de <b>' + el + '</b> hay en <b>una molécula</b> de ' + F(f) + '?', String(c[el]), shuffle(['1', '2', '3', '4', '6', '12'].filter(function (x) { return +x !== c[el]; })), 'Lo dice el subíndice: en ' + F(f) + ' hay <b>' + c[el] + '</b> ' + el + '. Para pasar de moléculas a átomos multiplicas por ese número.'); }
+  ])();
+  var k = pick([0.5, 1, 2, 3, 4, 5]);
+  if (lv === 2) {
+    var z = rnd(3), f = pick(MOLF), mm = molarMass(f);
+    if (z === 0) { var g = grams(mm, k); return { q: 'Tienes <b>' + g + ' g</b> de ' + F(f) + ' (masa molar = ' + mm + ' g/mol). ¿Cuántos moles son?<div class="eq">n = ' + g + ' ÷ ' + mm + ' = ?</div>', parts: [{ k: 'num', ans: k, tol: 0.01, label: 'mol' }], sol: 'n = gramos ÷ masa molar = ' + g + ' ÷ ' + mm + ' = <b>' + k + ' mol</b>' }; }
+    if (z === 1) return { q: 'Tienes <b>' + k + ' mol</b> de ' + F(f) + '. ¿Cuántas moléculas son?<div class="eq">moléculas = ' + k + ' × ' + NAtxt + ' = ?</div>', parts: [{ k: 'sci', ans: k * NA, rel: 0.02, label: 'Moléculas' }], sol: 'moléculas = moles × Avogadro = ' + k + ' × ' + NAtxt + ' = <b>' + sci(k * NA) + '</b>' };
+    var c = countAtoms(f), el = pick(Object.keys(c)), nm = pick([1, 2, 3, 5]) * 1e23;
+    return { q: 'Hay <b>' + sci(nm, 1) + '</b> moléculas de ' + F(f) + '. ¿Cuántos átomos de <b>' + el + '</b> hay? (cada molécula tiene ' + c[el] + ')', parts: [{ k: 'sci', ans: nm * c[el], rel: 0.02, label: 'Átomos de ' + el }], sol: 'átomos = moléculas × ' + c[el] + ' = ' + sci(nm, 1) + ' × ' + c[el] + ' = <b>' + sci(nm * c[el]) + '</b>' };
+  }
+  var y = rnd(3);
+  if (y === 0) { var e = pick(MOLE), g2 = grams(e[1], k), at = k * NA;
+    return { q: '¿Cuántos átomos hay en <b>' + g2 + ' g de ' + e[2] + '</b> (' + e[0] + ', masa atómica ' + e[1] + ')?', parts: [{ k: 'sci', ans: at, rel: 0.02, label: 'Átomos' }], sol: 'n = ' + g2 + ' ÷ ' + e[1] + ' = <b>' + k + ' mol</b><br>átomos = ' + k + ' × ' + NAtxt + ' = <b>' + sci(at) + '</b>' }; }
+  var f3 = pick(MOLF), mm3 = molarMass(f3), g3 = grams(mm3, k), mol3 = k * NA, c3 = countAtoms(f3);
+  var base = 'n = ' + g3 + ' ÷ ' + mm3 + ' = <b>' + k + ' mol</b><br>moléculas = ' + k + ' × ' + NAtxt + ' = <b>' + sci(mol3) + '</b>';
+  var hint = '<div class="hint">Masas: ' + massList(f3) + '</div>';
+  if (y === 1) return { q: '¿Cuántas <b>moléculas</b> hay en <b>' + g3 + ' g de ' + F(f3) + '</b>?' + hint, parts: [{ k: 'sci', ans: mol3, rel: 0.02, label: 'Moléculas' }], sol: 'Masa molar = ' + mm3 + ' g/mol<br>' + base };
+  var el3 = pick(Object.keys(c3).filter(function (x) { return c3[x] > 1; }).concat(Object.keys(c3))), at3 = mol3 * c3[el3];
+  return { q: '¿Cuántos <b>átomos de ' + el3 + '</b> hay en <b>' + g3 + ' g de ' + F(f3) + '</b>?' + hint, parts: [{ k: 'sci', ans: at3, rel: 0.02, label: 'Átomos de ' + el3 }], sol: 'Masa molar = ' + mm3 + ' g/mol<br>' + base + '<br>átomos de ' + el3 + ' = moléculas × ' + c3[el3] + ' = <b>' + sci(at3) + '</b>' };
 } });
 
 // 13 ----- Teoría -----
@@ -659,7 +760,7 @@ T.push({ id: 'teoria', name: 'Teoría: materia, estados y tabla', hoja: '', gen:
   return mc(it[0], it[1], it[2], it[3]);
 } });
 
-var ORDER = ['cargas', 'nox', 'clasif', 'nommetal', 'acidos', 'formula', 'tanteo', 'redox', 'particulas', 'masa', 'planck', 'enlace', 'teoria'];
+var ORDER = ['cargas', 'nox', 'clasif', 'nommetal', 'acidos', 'formula', 'tanteo', 'redox', 'particulas', 'masa', 'mol', 'planck', 'enlace', 'polaridad', 'teoria'];
 var BY = {}; T.forEach(function (t) { BY[t.id] = t; });
 function generate(topic, lv) { var q = BY[topic].gen(lv); q.t = topic; q.lv = lv; return q; }
 
@@ -693,6 +794,6 @@ function checkPart(p, v) {
 }
 
 var api = { TOPICS: T, ORDER: ORDER, BY: BY, generate: generate, checkPart: checkPart, F: F, ion: ion, nox: nox, sci: sci, eqHtml: eqHtml,
-  _test: { build: build, countAtoms: countAtoms, molarMass: molarMass, normText: normText, normFormula: normFormula, parseCharge: parseCharge, NOX: NOX, noxEq: noxEq, EQS: EQS, RX: RX, PAIRS: PAIRS, CAT: CAT, AN: AN } };
+  _test: { NDC: NDC, ndc: ndc, fcData: fcData, FCION: FCION, POLP: POLP, POLMOL: POLMOL, WIN: WIN, build: build, countAtoms: countAtoms, molarMass: molarMass, normText: normText, normFormula: normFormula, parseCharge: parseCharge, NOX: NOX, noxEq: noxEq, EQS: EQS, RX: RX, PAIRS: PAIRS, CAT: CAT, AN: AN } };
 if (typeof module !== 'undefined') module.exports = api; else root.QC = api;
 })(this);
