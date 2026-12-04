@@ -419,29 +419,38 @@ T.push({ id: 'particulas', name: 'Partículas del átomo', hoja: 'Hoja 6', gen: 
   return { q: 'Para <b>' + sp + '</b> (Z = ' + p + ', A = ' + e.A + '), calcula:', parts: [{ k: 'num', ans: p, tol: 0, label: 'Protones' }, { k: 'num', ans: n, tol: 0, label: 'Neutrones' }, { k: 'num', ans: el, tol: 0, label: 'Electrones' }], sol: sol };
 } });
 
-// 10 ----- Masa molar e isótopos -----
-var MMF = ['H2O', 'CO2', 'NaCl', 'NH3', 'CH4', 'H2SO4', 'HNO3', 'CaCO3', 'Mg(OH)2', 'NaOH', 'KCl', 'Al2O3', 'Ca(NO3)2', 'Al2(SO4)3', 'Fe2O3', 'CuSO4', 'Na2CO3', 'H3PO4', 'C6H12O6', 'Ca(OH)2', 'K2SO4', 'FeCl3', 'MgO', 'ZnCl2'];
-var ISO = [['Cl', [[35, 75.77], [37, 24.23]]], ['Cu', [[63, 69.17], [65, 30.83]]], ['B', [[10, 20], [11, 80]]], ['Li', [[6, 7.5], [7, 92.5]]], ['Ga', [[69, 60.1], [71, 39.9]]], ['Br', [[79, 50.7], [81, 49.3]]]];
+// 10 ----- Masa molar -----
+var MMF = ['H2O', 'CO2', 'NaCl', 'NH3', 'CH4', 'H2SO4', 'HNO3', 'CaCO3', 'Mg(OH)2', 'NaOH', 'KCl', 'Al2O3', 'Ca(NO3)2', 'Al2(SO4)3', 'Fe2O3', 'CuSO4', 'Na2CO3', 'H3PO4',
+  'C6H12O6', 'Ca(OH)2', 'K2SO4', 'FeCl3', 'MgO', 'ZnCl2', 'KNO3', 'NaNO3', 'MgCl2', 'CaCl2', 'AlCl3', 'K2CO3', 'NaHCO3', 'Na3PO4', '(NH4)2SO4', 'Mg(NO3)2',
+  'Ba(OH)2', 'Fe(OH)3', 'Cu(NO3)2', 'CuO', 'ZnO', 'SO3', 'SO2', 'N2O5', 'H2S', 'NH4Cl', 'Al(OH)3', 'CaSO4', 'C2H6O', 'C12H22O11', 'BaCl2', 'Fe2(SO4)3', 'HCl', 'O2', 'Ca3(PO4)2'];
 function massList(f) { var c = countAtoms(f); return Object.keys(c).map(function (e) { return e + ' ' + MASS[e]; }).join(' · '); }
-function mmSol(f) { var c = countAtoms(f), rows = Object.keys(c).map(function (e) { return e + ': ' + c[e] + ' × ' + MASS[e] + ' = ' + r1(c[e] * MASS[e]); }); return rows.join('<br>') + '<br>Total = <b>' + molarMass(f) + ' g/mol</b>'; }
-T.push({ id: 'masa', name: 'Masa molar e isótopos', hoja: 'Hoja 7', gen: function (lv) {
+// masa si alguien olvida multiplicar lo que está dentro del paréntesis
+function massNoParen(f) { return molarMass(f.replace(/\)(\d+)/g, ')')); }
+function countWhy(f, el) {
+  var m = f.match(/\(([^)]+)\)(\d+)/), c = countAtoms(f)[el];
+  if (m && countAtoms(m[1])[el]) { var inside = countAtoms(m[1])[el], outside = c - inside * +m[2]; return (outside ? outside + ' fuera del paréntesis + ' : '') + inside + ' dentro del paréntesis × ' + m[2] + ' = <b>' + c + '</b>'; }
+  return 'el subíndice de ' + el + ' es <b>' + c + '</b>' + (c === 1 ? ' (cuando no hay número, es 1)' : '');
+}
+function mmSol(f) {
+  var c = countAtoms(f), rows = Object.keys(c).map(function (e) { return e + ': ' + c[e] + ' × ' + MASS[e] + ' = ' + r1(c[e] * MASS[e]); });
+  var out = rows.join('<br>') + '<br>Total = <b>' + molarMass(f) + ' g/mol</b>';
+  if (/\)\d/.test(f)) out += '<br><span class="small">Si te dio ' + massNoParen(f) + ', olvidaste multiplicar lo de adentro del paréntesis por el número de afuera.</span>';
+  return out;
+}
+T.push({ id: 'masa', name: 'Masa molar', hoja: 'Hoja 7', gen: function (lv) {
   if (lv === 1) {
-    if (rnd(4) === 0) return mc('¿En qué unidades se da la masa molar?', 'g/mol', ['g', 'mol', 'uma/g'], 'La masa molar dice cuántos gramos pesa 1 mol de la sustancia: <b>g/mol</b>.');
+    var r = rnd(5);
+    if (r === 0) return mc('¿En qué unidades se da la masa molar?', 'g/mol', ['g', 'mol', 'uma/g'], 'La masa molar dice cuántos gramos pesa 1 mol de la sustancia: <b>g/mol</b>.');
     var f = pick(MMF), c = countAtoms(f), el = pick(Object.keys(c)), tot = r1(c[el] * MASS[el]);
-    return { q: 'En <b>' + F(f) + '</b> hay ' + c[el] + ' átomo' + (c[el] > 1 ? 's' : '') + ' de <b>' + el + '</b>. Si cada ' + el + ' pesa ' + MASS[el] + ', ¿cuánto aportan en total a la masa molar?', parts: [{ k: 'num', ans: tot, tol: 0.05, label: 'Aporte del ' + el }], sol: c[el] + ' × ' + MASS[el] + ' = <b>' + tot + '</b>. Así se hace con cada elemento y al final se suma todo.' };
-  }
-  if (rnd(4) === 0) {
-    var iso = pick(ISO), s = iso[0], tot = iso[1].reduce(function (t, x) { return t + x[0] * x[1] / 100; }, 0), ans = Math.round(tot * 100) / 100;
-    var parts = iso[1].map(function (x) { return x[0] + ' × ' + (x[1] / 100).toFixed(4).replace(/0+$/, '').replace(/\.$/, '') + ' = ' + (x[0] * x[1] / 100).toFixed(2); });
-    var sol = parts.join(' · ') + ' → suma = <b>' + ans.toFixed(2) + ' uma</b>';
-    var txt = iso[1].map(function (x) { return s + '-' + x[0] + ' (' + x[1] + ' %)'; }).join(' y ');
-    if (lv === 2) return { q: 'Isótopos: ' + txt + '. Ya se multiplicó cada masa por su porcentaje: ' + parts.join(' y ') + '. ¿Cuál es la masa atómica promedio?', parts: [{ k: 'num', ans: ans, tol: 0.05, label: 'uma' }], sol: sol };
-    return { q: 'Calcula la masa atómica promedio con estos isótopos: ' + txt + '.', parts: [{ k: 'num', ans: ans, tol: 0.05, label: 'uma' }], sol: sol };
+    if (r === 1) return { q: '¿Cuántos átomos de <b>' + el + '</b> hay en <b>' + F(f) + '</b>?', parts: [{ k: 'num', ans: c[el], tol: 0, label: 'Átomos de ' + el }], sol: 'En ' + F(f) + ': ' + countWhy(f, el) + '.' };
+    return { q: 'En <b>' + F(f) + '</b> hay ' + c[el] + ' átomo' + (c[el] > 1 ? 's' : '') + ' de <b>' + el + '</b>. Si cada ' + el + ' pesa ' + MASS[el] + ', ¿cuánto aportan en total a la masa molar?', parts: [{ k: 'num', ans: tot, tol: 0.05, label: 'Aporte del ' + el }],
+      sol: c[el] + ' × ' + MASS[el] + ' = <b>' + tot + '</b>. Se multiplica la masa del elemento por cuántos átomos hay; así se hace con cada elemento y al final se suma todo.' };
   }
   var f2 = pick(MMF), mm = molarMass(f2);
   if (lv === 2) { var c2 = countAtoms(f2), keys = Object.keys(c2), miss = pick(keys);
     var rows = keys.map(function (e) { return e === miss ? e + ': ' + c2[e] + ' × ' + MASS[e] + ' = <b>?</b>' : e + ': ' + c2[e] + ' × ' + MASS[e] + ' = ' + r1(c2[e] * MASS[e]); });
-    return { q: 'Masa molar de <b>' + F(f2) + '</b>. Completa lo que falta y suma.<div class="eq">' + rows.join('<br>') + '</div>', parts: [{ k: 'num', ans: mm, tol: 0.15, label: 'Total (g/mol)' }], sol: mmSol(f2) }; }
+    return { q: 'Masa molar de <b>' + F(f2) + '</b>. Completa el renglón que falta y suma todo.<div class="eq">' + rows.join('<br>') + '</div>', parts: [{ k: 'num', ans: mm, tol: 0.15, label: 'Total (g/mol)' }],
+      sol: 'El renglón que faltaba: ' + miss + ': ' + c2[miss] + ' × ' + MASS[miss] + ' = <b>' + r1(c2[miss] * MASS[miss]) + '</b>.<br>' + mmSol(f2) }; }
   return { q: 'Calcula la masa molar de <b>' + F(f2) + '</b>.<div class="hint">Masas: ' + massList(f2) + '</div>', parts: [{ k: 'num', ans: mm, tol: 0.15, label: 'g/mol' }], sol: mmSol(f2) };
 } });
 
@@ -677,7 +686,7 @@ var NA = 6.022e23, NAtxt = '6.022 × 10<sup>23</sup>';
 var MOLF = ['H2O', 'CO2', 'NH3', 'CH4', 'O2', 'N2', 'H2SO4', 'C6H12O6', 'HCl', 'HNO3', 'SO2'];  // solo sustancias moleculares (se habla de moléculas)
 var MOLE = [['Fe', 56, 'hierro'], ['Cu', 63.5, 'cobre'], ['Na', 23, 'sodio'], ['C', 12, 'carbono'], ['Al', 27, 'aluminio'], ['Ca', 40, 'calcio'], ['Mg', 24, 'magnesio']];
 function grams(mm, k) { return Math.round(mm * k * 100) / 100; }
-T.push({ id: 'mol', name: 'Moles y partículas', hoja: 'Fórmulas del sitio', gen: function (lv) {
+T.push({ id: 'mol', name: 'Moles y partículas', hoja: 'Hoja 7', gen: function (lv) {
   if (lv === 1) return pick([
     function () { return mc('¿Cuántas partículas hay en <b>1 mol</b> de cualquier sustancia?', NAtxt, ['6.022 × 10<sup>−23</sup>', '1 × 10<sup>23</sup>', '602.2'], 'Número de Avogadro: 1 mol = <b>' + NAtxt + '</b> partículas (átomos, moléculas o iones).'); },
     function () { var f = pick(MOLF); return mc('¿Cuántas moléculas hay en 1 mol de <b>' + F(f) + '</b>?', NAtxt, ['1', countAtoms(f)[Object.keys(countAtoms(f))[0]] + ' × 10<sup>23</sup>', '6.022 × 10<sup>−23</sup>'], 'Un mol de cualquier sustancia tiene <b>' + NAtxt + '</b> partículas; aquí, moléculas de ' + F(f) + '.'); },
